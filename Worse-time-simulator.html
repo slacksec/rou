@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worse Time Simulator</title>
+  <link rel="stylesheet" href="assets/roaring-knight-icon.css">
+  <script src="achievements.js"></script>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      background: #000;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    #startPrompt {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: grid;
+      place-items: center;
+      background: #000;
+      cursor: pointer;
+    }
+    #startPrompt img { image-rendering: pixelated; }
+    #startPrompt:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+  </style>
+</head>
+<body>
+  <iframe id="knightGame" src="assets/wtsim-game.html" title="The Roaring Knight" sandbox="allow-scripts" allow="autoplay *; fullscreen *" inert></iframe>
+  <button id="startPrompt" type="button">
+    <img src="assets/wtsim-start-label.png" alt="click to start" width="180" height="32">
+  </button>
+  <script>
+    const knightGame = document.getElementById('knightGame');
+    const startPrompt = document.getElementById('startPrompt');
+    startPrompt.addEventListener('click', () => {
+      startPrompt.remove();
+      knightGame.inert = false;
+      knightGame.focus();
+      new Audio('assets/sans-fight/game/media/menuselect.ogg').play().catch(() => {});
+    }, { once: true });
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== knightGame.contentWindow || event.origin !== 'null' || event.data !== 'rou:roaring-knight-win') return;
+      ROUAchievements.unlock('roaring-knight-win', '...', 'assets/roaring-knight.png', 'knightHead');
+    });
+  </script>
+</body>
+</html>

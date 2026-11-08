@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Roaring Knight</title>
+  <base href="https://shamblashini.github.io/roaring-knight-web/">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+    canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+    #disclaimer {
+      position: fixed;
+      inset: auto 16px 8px;
+      display: none;
+      text-align: center;
+      color: #8a8a8a;
+      font: 12px/1.45 monospace;
+      pointer-events: none;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 16px monospace;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="screen"></canvas>
+  <div id="loading">LOADING...</div>
+  <div id="disclaimer">
+    Fan-made, non-commercial. DELTARUNE and all of its characters, sprites, music and sounds belong to Toby Fox.<br>
+    This project is not affiliated with or endorsed by Toby Fox.
+  </div>
+  <script type="module">
+    // WebGL textures need CORS when loaded from the isolated game frame.
+    window.Image = class extends window.Image {
+      constructor(...args) {
+        super(...args);
+        this.crossOrigin = 'anonymous';
+      }
+    };
+
+    try {
+      const bindings = await import('./roaring_knight-8600219eb4b4372d.js');
+      const wasm = await bindings.default({ module_or_path: new URL('./roaring_knight-8600219eb4b4372d_bg.wasm', document.baseURI) });
+      window.wasmBindings = bindings;
+      window.dispatchEvent(new CustomEvent('TrunkApplicationStarted', { detail: { wasm } }));
+
+      // The pinned build reports outcome=2 when the Knight is defeated.
+      const winCheck = window.setInterval(() => {
+        if (!/^mnfight=.*\boutcome=2$/m.test(bindings.debug_dump())) return;
+        window.clearInterval(winCheck);
+        window.parent.postMessage('rou:roaring-knight-win', '*');
+      }, 250);
+    } catch (error) {
+      document.getElementById('loading').textContent = 'Could not load the game.';
+      console.error(error);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.knightHead {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: 44px;
+  height: 36px;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 64%, 80% 86%, 56% 100%, 44% 100%, 20% 86%, 0 64%);
+}
+
+.knightHead img {
+  position: absolute;
+  top: 0;
+  left: -26px;
+  width: 96px;
+  image-rendering: pixelated;
+}

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Next</title>
+  <link rel="stylesheet" href="assets/roaring-knight-icon.css">
   <style>
     html, body {
       margin: 0;
@@ -326,6 +327,7 @@
       { id: 'dash-mana', name: 'Mana Hoarder', icon: '✦', how: 'You collected at least 10,000 mana in Geometry Dash.' },
       { id: 'dash-wardrobe', name: 'Dash Fashion Icon', icon: '🎩', how: 'You unlocked every Geometry Dash outfit.' },
       { id: 'sans-normal', name: "time to go to Grillby's", image: 'assets/sans-fight/source/Animations/SansHead/Default/000.png', how: 'You beat Sans Fight on Normal mode.' },
+      { id: 'roaring-knight-win', name: '...', image: 'assets/roaring-knight.png', imageClass: 'knightHead', how: 'You beat the Roaring Knight in Worse Time Simulator.' },
       { id: 'hall-of-famer', name: 'Hall of Famer', icon: '🎞️', how: 'You visited the Hall of Fame.' },
       { id: 'runner-found', name: 'Secret Runner', icon: '🏃', how: 'You found the hidden Runner game.' },
       { id: 'runner-rich', name: 'Runner Tycoon', icon: '💰', how: 'You reached $10,000 in the Runner game.' },
@@ -415,11 +417,19 @@
         `${unlockedCount} of ${achievementList.length} unlocked`;
       document.getElementById('achievementsGrid').innerHTML = achievementList.map((achievement) => {
         const isUnlocked = Boolean(unlocked[achievement.id]);
+        let icon = achievement.icon;
+        if (achievement.image) {
+          const size = achievement.imageClass ? '' : ' style="width:48px;height:48px;object-fit:contain;image-rendering:pixelated"';
+          const image = `<img src="${achievement.image}" alt=""${size}>`;
+          icon = achievement.imageClass
+            ? `<span class="${achievement.imageClass}">${image}</span>`
+            : image;
+        }
         return `
           <button class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}"
             type="button" data-id="${achievement.id}" ${isUnlocked ? '' : 'aria-disabled="true"'}>
             ${isUnlocked ? '' : '<span class="lock-mark">🔒</span>'}
-            <span class="achievement-icon">${achievement.image ? `<img src="${achievement.image}" alt="Sans" style="width:48px;height:48px;object-fit:contain;image-rendering:pixelated">` : achievement.icon}</span>
+            <span class="achievement-icon">${icon}</span>
             <strong class="achievement-name">${achievement.name}</strong>
             ${isUnlocked ? `<span class="achievement-how">${achievement.how}</span>` : ''}
           </button>`;
