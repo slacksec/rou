@@ -230,6 +230,7 @@
       border: none;
       display: none;
     }
+    .matariki-link,
     .hall-of-fame-link {
       position: fixed;
       right: 18px;
@@ -249,6 +250,15 @@
       backdrop-filter: blur(5px);
       transition: transform 150ms ease, background 150ms ease;
     }
+    .matariki-link {
+      bottom: 90px;
+      background: #162454;
+    }
+    .matariki-link.off-season {
+      opacity: 0;
+      cursor: pointer;
+    }
+    .matariki-link:not(.off-season):is(:hover, :focus-visible),
     .hall-of-fame-link:hover,
     .hall-of-fame-link:focus-visible {
       background: rgba(18, 18, 22, 0.86);
@@ -289,6 +299,7 @@
   <div id="playerContainer">
     <iframe id="player" allow="autoplay"></iframe>
   </div>
+  <a class="matariki-link off-season" href="matariki.html" aria-label="Celebrate Matariki">⭐</a>
   <a class="hall-of-fame-link" href="hall of fame.html" aria-label="Open Hall of Fame">🎞️</a>
   <a class="runner-secret-link" href="runner.html" aria-label="A mysterious running shoe" title="Where does this go?">👟</a>
   <div id="achievementsOverlay" role="dialog" aria-modal="true" aria-labelledby="achievementsTitle">
@@ -311,6 +322,36 @@
   </footer>
 
   <script>
+    // NZ public holidays (MM-DD), https://www.mbie.govt.nz/assets/matariki-dates-2022-to-2052-matariki-advisory-group.pdf
+    const matarikiDates = {
+      2022: '06-24', 2023: '07-14', 2024: '06-28', 2025: '06-20',
+      2026: '07-10', 2027: '06-25', 2028: '07-14', 2029: '07-06',
+      2030: '06-21', 2031: '07-11', 2032: '07-02', 2033: '06-24',
+      2034: '07-07', 2035: '06-29', 2036: '07-18', 2037: '07-10',
+      2038: '06-25', 2039: '07-15', 2040: '07-06', 2041: '07-19',
+      2042: '07-11', 2043: '07-03', 2044: '06-24', 2045: '07-07',
+      2046: '06-29', 2047: '07-19', 2048: '07-03', 2049: '06-25',
+      2050: '07-15', 2051: '06-30', 2052: '06-21'
+    };
+
+    function updateMatarikiLink() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const date = matarikiDates[year];
+      const link = document.querySelector('.matariki-link');
+      if (date) {
+        const [month, day] = date.split('-').map(Number);
+        const start = new Date(year, month - 1, day - 10);
+        const end = new Date(year, month - 1, day + 10);
+        link.classList.toggle('off-season', now < start || now >= end);
+      } else {
+        link.classList.add('off-season');
+      }
+      const midnight = new Date(year, now.getMonth(), now.getDate() + 1);
+      window.setTimeout(updateMatarikiLink, midnight - now);
+    }
+    updateMatarikiLink();
+
     const ACHIEVEMENT_KEY = 'rouAchievements';
     const achievementList = [
       { id: 'first-click', name: 'First Click', icon: '👆', how: 'You clicked Hi for the very first time.' },

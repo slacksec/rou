@@ -81,7 +81,7 @@
       z-index: 10;
       cursor: pointer;
     }
-    /* 🎄 Christmas tree button top-right (invisible) */
+    /* 🎄 Christmas tree button top-right */
     #tree {
       position: fixed;
       top: 10px;
@@ -90,6 +90,8 @@
       z-index: 999;
       cursor: pointer;
       user-select: none;
+    }
+    #tree.off-season {
       opacity: 0;
     }
     /* 🎮 Dash button top-left */
@@ -254,7 +256,7 @@
   <script src="admin-abuse.js?v=music-save-1" defer></script>
 </head>
 <body>
-  <div id="tree">🎄</div>
+  <div id="tree" class="off-season">🎄</div>
   <div id="dashBtn">🎮</div>
   <button id="sansBtn" type="button" aria-label="Play Sans Fight" title="Sans Fight"><img src="assets/sans-fight/source/Animations/SansHead/Default/000.png" alt="" width="40" height="40" style="image-rendering:pixelated;vertical-align:middle;background:#000;border-radius:5px;padding:4px"></button>
   <a id="knightBtn" href="Worse-time-simulator.html" aria-label="Play Worse Time Simulator" title="Worse Time Simulator">
@@ -278,6 +280,12 @@
     <button id="themeBtn">Extra stylish. ooh</button>
     <button id="changelogBtn" aria-controls="changelogText">📝 Changelog</button>
     <div id="changelogText" role="region" aria-label="Changelog" tabindex="0">
+      <h3>UPDATE 3</h3>
+      <ul>
+        <li>Big christmas.html update (hope you like it) - Bug fixes and new features</li>
+        <li>Merry Christmas! sry for being late again :(</li>
+        <li>Added secret code (U don't want to know)</li>
+      </ul>
       <h3>UPDATE 2</h3>
       <ul>
         <li>sry 4 being late 4 Halloween update :(</li>
@@ -372,10 +380,21 @@
       moaiInterval = setInterval(spawnMoai, 180);
     }
 
-    // Load OG mode state
+    // Load the saved Hi button mode
     let isOGMode = localStorage.getItem('ogMode') === 'true';
     let isDeltaruneMode = localStorage.getItem('deltaruneMode') === 'true';
-    const CURRENT_UPDATE = 2;
+    let isBrainrotMode = localStorage.getItem('brainrotMode') === 'true';
+
+    function saveHiMode(mode) {
+      isOGMode = mode === 'og';
+      isDeltaruneMode = mode === 'deltarune';
+      isBrainrotMode = mode === 'brainrot';
+      localStorage.setItem('ogMode', String(isOGMode));
+      localStorage.setItem('deltaruneMode', String(isDeltaruneMode));
+      localStorage.setItem('brainrotMode', String(isBrainrotMode));
+    }
+
+    const CURRENT_UPDATE = 3;
     const CHANGELOG_KEY = 'rouLastSeenUpdate';
     const DELTARUNE_GIF = 'https://media.tenor.com/pDlPbgvTF8cAAAAM/deltarune-delta-rune.gif';
 
@@ -395,7 +414,10 @@
     }
 
     // Apply special modes if enabled
-    if (isDeltaruneMode) {
+    if (isBrainrotMode) {
+      document.getElementById('hi').textContent = '67';
+      updateRevertButton();
+    } else if (isDeltaruneMode) {
       applyDeltaruneMode();
       updateRevertButton();
     } else if (isOGMode) {
@@ -406,6 +428,10 @@
     // Original rickroll function, now delayed long enough to celebrate the unlock.
     function originalHiClick() {
       const firstUnlock = unlockWithPopup('first-click', 'First Click');
+      if (isBrainrotMode) {
+        window.location.href = 'https://www.youtube.com/shorts/Qi9zMpovu6Y';
+        return;
+      }
 
       window.setTimeout(() => {
         document.body.innerHTML =
@@ -433,8 +459,19 @@
       location.href = 'sans_fight.html';
     };
 
-    // 🎄 Go to christmas.html on click
-    document.getElementById('tree').onclick = () => {
+    const tree = document.getElementById('tree');
+    function updateChristmasTree() {
+      const today = new Date();
+      const month = today.getMonth();
+      const day = today.getDate();
+      tree.classList.toggle('off-season', !((month === 11 && day >= 15) || (month === 0 && day < 4)));
+
+      const midnight = new Date(today.getFullYear(), month, day + 1);
+      window.setTimeout(updateChristmasTree, midnight - today);
+    }
+    updateChristmasTree();
+
+    tree.onclick = () => {
       const isNew = unlockWithPopup('festive-find', 'Festive Find');
       window.setTimeout(() => { location.href = 'christmas.html'; }, isNew ? 2400 : 0);
     };
@@ -494,21 +531,18 @@
     // Update revert button visibility
     function updateRevertButton() {
       const revertBtn = document.getElementById('revertBtn');
-      if (isOGMode || isDeltaruneMode) {
+      if (isOGMode || isDeltaruneMode || isBrainrotMode) {
         revertBtn.style.display = 'block';
       } else {
         revertBtn.style.display = 'none';
       }
     }
 
-    // Password submit - Unlock OG Mode
+    // Password submit - Change Hi mode
     document.getElementById('submitPassword').onclick = () => {
       const password = document.getElementById('ogPassword').value;
       if (password === 'BANANA') {
-        isOGMode = true;
-        isDeltaruneMode = false;
-        localStorage.setItem('ogMode', 'true');
-        localStorage.setItem('deltaruneMode', 'false');
+        saveHiMode('og');
         const secretUnlocked = unlockWithPopup('secret-identity', 'Secret Identity');
         
         // Change Hi to Welcome, OG user!
@@ -522,12 +556,10 @@
         window.setTimeout(() => {
           alert('🎉 OG Mode Activated! The text will stay as "Welcome, OG user!" every time you visit!');
         }, secretUnlocked ? 2400 : 0);
-      } else if (password === 'UT<DR') {
-        isOGMode = false;
-        isDeltaruneMode = true;
-        localStorage.setItem('ogMode', 'false');
-        localStorage.setItem('deltaruneMode', 'true');
-        applyDeltaruneMode();
+      } else if (password === 'UT<DR' || password === 'BRAINROT') {
+        saveHiMode(password === 'BRAINROT' ? 'brainrot' : 'deltarune');
+        if (isBrainrotMode) document.getElementById('hi').textContent = '67';
+        else applyDeltaruneMode();
         updateRevertButton();
         
         // Close modal
@@ -550,11 +582,8 @@
 
     // Revert button - back to "Hi"
     document.getElementById('revertBtn').onclick = () => {
-      isOGMode = false;
-      isDeltaruneMode = false;
-      localStorage.setItem('ogMode', 'false');
-      localStorage.setItem('deltaruneMode', 'false');
-      
+      saveHiMode('normal');
+
       // Revert text to Hi
       setHiNormal();
       updateRevertButton();

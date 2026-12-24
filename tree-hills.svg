@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="none">
+<defs>
+ <g id="fir">
+  <path fill="#52abc1" d="M0 0L-53 110H-34L-72 180H-44L-90 265H90L44 180H72L34 110H53Z"/>
+  <path fill="#e7fcff" d="M0 0L-40 84Q-23 91 0 72Q16 88 40 84ZM-34 110L-60 158Q0 137 60 158L34 110Q0 120-34 110Z"/>
+ </g>
+</defs>
+<path fill="#82cfe0" d="M0 150L140 20L340 275L520 130L700 300L1010 55L1200 240V600H0Z"/>
+<path fill="#def9ff" d="M35 118L140 20L220 122L154 92L126 125L99 90ZM900 142L1010 55L1100 143L1030 117L990 140L970 112Z"/>
+<path fill="#b7e7f1" d="M0 180Q300 340 600 357T1200 160V600H0Z"/>
+<use href="#fir" transform="translate(175 202) scale(.62)"/><use href="#fir" transform="translate(53 93)"/>
+<use href="#fir" transform="translate(1000 230) scale(.52)"/><use href="#fir" transform="translate(1134 108) scale(.96)"/>
+<path fill="#e7faff" d="M0 300Q420 430 1200 303V600H0Z"/>
+<path fill="#fff" d="M0 420Q540 316 1200 423V600H0Z"/>
+</svg>

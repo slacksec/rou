@@ -1,0 +1,295 @@
+#tree {
+  background: none; border: none; color: #fff; cursor: pointer;
+  font: 600 .92rem/1.4 system-ui; padding: 0 8px 8px;
+}
+#treePreview { display: block; width: min(224px, 68vw); margin: auto; transition: transform .18s }
+#tree:hover #treePreview { transform: scale(1.04) rotate(-2deg) }
+#treeLabel { color: #ffe59d }
+body:has(#workshop[open]) { overflow: hidden }
+#workshop {
+  margin: auto; border: 0; width: 100vw; max-width: none;
+  height: 100dvh; max-height: none; color: #123e57;
+  font-family: ui-rounded, "Avenir Next", system-ui, sans-serif;
+  background: url("tree-hills.svg") center bottom / 100% 75% no-repeat,
+    radial-gradient(ellipse at 50% 60%, #fff9cf, transparent 50%),
+    linear-gradient(#62c9e8, #c7f4fa 65%);
+}
+#workshop[open] { display: flex; flex-direction: column; align-items: center; padding: 14px 10px 20px }
+#workshop > * { position: relative }
+#workshopSnow { position: absolute; inset: 0; isolation: isolate; pointer-events: none }
+#workshop button {
+  cursor: pointer; background: white; border: none; color: inherit;
+  border-radius: 30px; padding: 10px 17px; font: 800 15px system-ui;
+  box-shadow: 0 4px #14648940; transition: transform .14s;
+}
+#workshop button:enabled:hover { transform: translateY(-3px) }
+#workshop button:disabled { cursor: default; opacity: .45 }
+.tree-actions { width: 100%; display: flex; align-items: center; justify-content: space-between }
+#workshopTitle { font-size: clamp(18px, 4vw, 34px); font-weight: 950; letter-spacing: -.04em }
+#workshop #treeDone { background: #cd2148; color: white; box-shadow: 0 4px #a51034 }
+.tree-stage { flex: 1; width: 100%; min-height: 140px; display: grid; place-items: center; container-type: size }
+#snowGlow {
+  display: none; position: absolute; pointer-events: none;
+  width: min(166.667cqw, 153.846cqh);
+  bottom: max(0px, calc(50% - 54.167cqw));
+  mix-blend-mode: screen;
+}
+#workshop.night #snowGlow { display: block }
+#workshop { overflow-x: hidden }
+#treeArt {
+  position: relative;
+  width: min(100cqw, 92.3cqh); height: auto; touch-action: none;
+  user-select: none; cursor: crosshair;
+}
+#treeHint { text-align: center; font-size: 14px; font-weight: 750; padding: 4px 12px; margin: 0 0 8px; background: #ffffffda; border-radius: 20px }
+.tree-dock { background: #fff; border-radius: 28px; padding: 10px; box-shadow: 0 6px #a7d6e5, 0 12px 24px #217ca132 }
+#treeTools, #treeColors { display: flex; align-items: center; justify-content: center; gap: clamp(3px, 1vw, 10px) }
+#treeTools button { padding: 4px 0 6px; background: #e9f7fb; border-radius: 18px; width: clamp(42px, 14vw, 84px); font-size: clamp(10px, 2.5vw, 14px); box-shadow: none }
+#treeTools button[aria-pressed=true] { background: #ffe69a; outline: 3px solid #ffb02a }
+#treeTools canvas { display: block; width: min(100%, 56px); margin: auto; pointer-events: none }
+#treeColors { margin-top: 12px }
+#treeColors button:not(#treeUndo), #treeColors label {
+  display: block; width: clamp(23px, 7.6vw, 34px); aspect-ratio: 1;
+  border-radius: 50%; box-shadow: inset 0 -4px #16395220, inset 0 0 0 1px #143d5620; padding: 0;
+}
+#treeColors [aria-pressed=true] { outline: 2px solid #123e57; outline-offset: 2px }
+#treeColors label { background: conic-gradient(red, gold, lime, aqua, blue, magenta, red); overflow: hidden }
+#treeColor { width: 100%; height: 100%; opacity: 0; cursor: pointer }
+#treeColors label:focus-within { outline: 3px solid #123e57 }
+#workshop #treeUndo { font-size: 13px; padding: 7px; box-shadow: none; background: #e9f7fb }
+@media(max-width: 500px) {
+  #workshop .tree-actions button { font-size: 13px; padding: 9px }
+  #treeHint { font-size: 12px }
+}
+@media(max-height: 540px) {
+  #workshop[open] { padding: 5px 10px 10px }
+  #treeTools canvas { width: 30px }
+  #treeTools button { font-size: 11px; width: 52px }
+  .tree-dock { display: flex; gap: 14px; align-items: center }
+  #treeColors { margin: 0; flex-wrap: wrap; max-width: 180px }
+  #treeColors button:not(#treeUndo), #treeColors label { width: 23px }
+  #treeHint { margin-bottom: 4px; font-size: 12px }
+}
+#workshop #treeNight { position: absolute; top: 12px; right: 2px; z-index: 1; font-size: 14px; padding: 7px 12px }
+#workshop.night::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 20% 35%, #16336a80, transparent 48%),
+    linear-gradient(#081437f5, #12295abc 55%, #2a438d99);
+}
+#workshop.night #workshopTitle { color: white }
+#workshop.night .tree-dock { box-shadow: 0 6px #90abc9, 8px 18px 28px #06143066 }
+#treeSections { display: flex; justify-content: center; gap: 2px; margin-bottom: 10px }
+#treeSections button { flex: 1; padding: 9px 4px; box-shadow: none; font-size: clamp(11px, 2.7vw, 15px) }
+#treeSections button[aria-pressed=true] { background: #123e57; color: white }
+.tree-dock { width: min(580px, 100%); }
+#treeTools button { flex: 1; max-width: 84px; min-width: 0; font-size: clamp(9px, 2.4vw, 14px) }
+#treeTools button:has(canvas) { overflow: hidden }
+#treeTools button[aria-pressed=true] { outline-width: 2px }
+#treeTools canvas { width: min(100%, 50px) }
+#treeTools:has(button:first-child:nth-last-child(6)) button:first-child { font-size: clamp(9px, 2.2vw, 13px) }
+#workshop:has(#treeSections button:is(:first-child,:nth-child(3))[aria-pressed=true]) #treeTools button { background: #174965; color: #fff }
+#workshop:has(#treeSections button:is(:first-child,:nth-child(3))[aria-pressed=true]) #treeTools button[aria-pressed=true] { background: #102540; outline: 3px solid #ffb02a }
+@media(max-width: 390px) {
+  #treeSections button { padding: 8px 2px; font-size: 10px }
+  #treeTools button { border-radius: 12px }
+  #treeColors { gap: 4px }
+  #workshop #treeUndo { font-size: 11px; padding: 5px }
+}
+@media(max-height: 540px) {
+  .tree-dock { display: grid; grid-template-columns: 2fr 1fr; gap: 5px 10px; padding: 6px 12px }
+  #treeSections { grid-column: 1 / -1; margin: 0 }
+  #treeSections button { padding: 4px; font-size: 12px }
+  #treeTools canvas { width: 27px }
+  #treeTools button, #treeTools:has(button:first-child:nth-last-child(6)) button:first-child { font-size: 10px }
+  #treeColors { gap: 4px }
+}
+#treeSizeRow:not([hidden]) {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 750 13px system-ui; margin: 8px auto 0; grid-column: 1 / -1;
+}
+#treeSize { width: min(50vw, 240px); accent-color: #cf204c; cursor: pointer }
+#treePercent { width: 4ch; font-variant-numeric: tabular-nums }
+@media(max-height: 540px) {
+  #treeSizeRow:not([hidden]) { grid-row: 3; margin-top: 0 }
+}
+#workshop #treeShake { position: absolute; top: 12px; left: 2px; z-index: 1; font-size: 14px; padding: 7px 12px }
+#treePatterns:not([hidden]) {
+  display: flex; gap: 4px; margin-top: 9px; grid-column: 1 / -1;
+  background: #e9f7fb; border-radius: 24px; padding: 3px;
+}
+#treePatterns button {
+  flex: 1; padding: 6px 2px; background: transparent; box-shadow: none;
+  font-size: clamp(11px, 2.7vw, 14px);
+}
+#treePatterns button[aria-pressed=true] { color: white; background: #126577 }
+@media(max-height: 540px) {
+  #treePatterns:not([hidden]) { grid-row: 3; margin-top: 0 }
+  #treePatterns button { padding: 2px; font-size: 11px }
+}
+#lightRateRow:not([hidden]) {
+  display:flex; gap:10px; align-items:center; justify-content:center;
+  grid-column:1/-1; margin-top:6px; font:750 13px system-ui;
+}
+#lightRate { width:min(50vw,240px); accent-color:#126577 }
+#lightRateValue { width:4ch }
+#treeTools button[data-custom] { background:#e7e0ff; color:#43266d }
+#treeTools:has(button:nth-child(7)) { gap:4px }
+#treeTools:has(button:nth-child(7)) button { font-size:clamp(9px,2.35vw,13px) }
+#decEditor {
+  margin:auto; width:min(490px,95vw); max-height:94dvh; border:0;
+  border-radius:24px; padding:18px; color:#123e57; background:#fff;
+  font:650 14px system-ui; box-shadow:0 16px 60px #00193466;
+}
+#decEditor::backdrop { background:#061c3e88; backdrop-filter:blur(3px) }
+#decEditor button, #decEditor select {
+  font:750 14px system-ui; color:inherit; background:#e7f3f7;
+  border:none; border-radius:14px; padding:9px 12px; cursor:pointer;
+}
+#decEditor button:hover { filter:brightness(.94) }
+#decEditor button:disabled { opacity:.45; cursor:default }
+#decEditor button[aria-pressed=true] { outline:3px solid #126577; outline-offset:2px }
+.dec-head,.dec-line,#decEditor label { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.dec-head,.dec-foot { justify-content:space-between }
+#decClose { font-size:22px!important; line-height:1!important }
+#decPreview { width:100%; display:block; margin:12px 0; border-radius:16px; background:radial-gradient(ellipse at bottom,#245976,#0a233e) }
+#decMotion:not([hidden]) { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px }
+#decSpeed { width:100px; accent-color:#126577 }
+#decIndex { margin-right:auto }
+#decPieces,#decSwatches { display:flex; flex-wrap:wrap; gap:10px; padding:12px 4px }
+#decEditor #decPieces button,#decEditor #decSwatches button {
+  padding:0; width:30px; height:30px; border-radius:50%; box-shadow:inset 0 0 0 1px #123e5726;
+  background-size:cover; background-position:center;
+}
+#decPieces button { color:#fff; text-shadow:0 1px 3px #000,0 0 5px #000 }
+#decTint { border:0; background:none; width:46px; height:36px; cursor:pointer }
+#decMessage { font-size:12px; color:#406079; margin:9px 0 14px }
+#decEditor #decApply { background:#c72448; color:white; padding-inline:22px }
+@media(max-height:540px) {
+  #lightRateRow:not([hidden]) { grid-column:2; grid-row:3; font-size:11px; margin:0; gap:4px }
+  #lightRate { width:68px }
+  #treePatterns:not([hidden]) { grid-column:1 }
+}
+@media(max-width:370px) {
+  #treeTools:has(button:nth-child(7)) { overflow-x:auto; justify-content:start; padding:4px }
+  #treeTools:has(button:nth-child(7)) button { flex:0 0 49px }
+}
+#workshop #decShelfOpen {
+  position:absolute; left:2px; top:58px; z-index:1;
+  background:#123e57; color:white; font-size:13px; padding:9px 13px;
+}
+@media(max-width:550px) {
+  #workshop #decShelfOpen { max-width:94px; font-size:11px; padding:7px }
+}
+.dec-save { margin-top:12px; border-top:1px solid #d9e8ef; padding-top:12px }
+#decName { flex:1; min-width:120px; border:1px solid #9bbdcf; border-radius:12px; padding:10px; font:14px system-ui }
+#decEditor #decSave { color:white; background:#126577 }
+#decShelf { margin:auto; border:0; padding:20px; width:min(620px,95vw); max-height:88dvh; border-radius:22px; color:#123e57 }
+#decShelf::backdrop { background:#061c3e88; backdrop-filter:blur(3px) }
+#decShelfStatus { margin:12px 0; font-size:14px }
+#decList { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr)) }
+#decList article { padding:10px; background:#edf7fa; border-radius:16px; display:grid; gap:6px }
+#decList strong { overflow-wrap:anywhere }
+#decList canvas { width:100%; max-height:110px; object-fit:contain; background:radial-gradient(ellipse at bottom,#245976,#0a233e); border-radius:12px }
+#decShelf button { background:#fff; color:#123e57; cursor:pointer; border:0; border-radius:18px; padding:8px 12px; font:750 14px system-ui }
+#decShelf #decShelfClose { background:#edf7fa; font-size:20px }
+#decList article .saved-preview, #treeList article .saved-preview {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:0;
+  background:transparent; color:inherit; font-size:15px; cursor:pointer;
+}
+.saved-preview:is(:hover,:focus-visible) canvas { outline:3px solid #15958c; outline-offset:1px }
+#decShelf button:hover { filter:brightness(.93) }
+#workshop #treesOpen { position:absolute; z-index:1; right:2px; top:58px; padding:9px 13px; background:#123e57; color:white; font-size:13px }
+#treesDialog { margin:auto; width:min(560px,95vw); max-height:88dvh; padding:20px; border:0; border-radius:22px; color:#123e57 }
+#treesDialog::backdrop { background:#061c3e88; backdrop-filter:blur(3px) }
+#treesDialog label { display:block; font-weight:700; margin:16px 0 6px }
+#treesDialog button { border:0; border-radius:16px; font:750 13px system-ui; padding:9px 10px; color:#123e57; background:#e5f3fa; cursor:pointer }
+#treesDialog #treeUpdate,#treeList .tree-feature { background:#126577; color:white }
+#treesDialog input { flex:1; min-width:120px; border:1px solid #a0bdcf; border-radius:12px; padding:9px; font:14px system-ui }
+#treeStatus { font-size:13px; margin:12px 0 }
+#treeList article { display:flex; align-items:center; gap:5px; padding:10px 0; border-top:1px solid #cbe1ec; flex-wrap:wrap }
+#treeList strong { flex:1; min-width:100px; overflow-wrap:anywhere }
+#decList article div { display:flex; flex-wrap:wrap; gap:4px }
+#decList article button { margin:0; font-size:12px; padding:7px 9px }
+#decSizes:not([hidden]) { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px }
+#decSizes input { width:86px; accent-color:#126577 }
+#decSizes output { min-width:4ch }
+#decEditor .dec-save:has(+ #decMessage + .dec-foot #decApply[hidden]) { background:#edf7fa; padding:8px; border-radius:12px }
+@media(min-height:541px) {
+  #lightRateRow:not([hidden]),#lightRateRow:not([hidden]) + #treeSizeRow { display:inline-flex; width:49%; gap:5px }
+  #lightRateRow:not([hidden]) input,#lightRateRow:not([hidden]) + #treeSizeRow input { width:min(48%,135px) }
+}
+@media(max-height:540px) {
+  #lightRateRow:not([hidden]) + #treeSizeRow { grid-column:1/-1; grid-row:4 }
+}
+@media(max-width:480px) {
+  #lightRateRow:not([hidden]),#lightRateRow:not([hidden]) + #treeSizeRow { font-size:11px }
+  #workshop #treesOpen { font-size:11px }
+}
+#treesDialog { width:min(720px,95vw) }
+#treeList { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:12px }
+#treeList article { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; background:#edf7fa; border:0; border-radius:18px; padding:10px }
+#treeList canvas { width:100%; height:158px; object-fit:contain; background:radial-gradient(ellipse at bottom,#265e75,#0b233e); border-radius:12px }
+#treeList article:has(.tree-feature:disabled) { box-shadow:inset 0 0 0 2px #126577 }
+#treeList .tree-feature:disabled { color:#126577; background:#cdeee8; cursor:default }
+#treeList article div { display:flex; gap:4px; flex-wrap:wrap; justify-content:center }
+#treeList article div button { padding:7px 9px; background:white; font-size:12px }
+#treeTools.brushes { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); overflow:visible }
+#treeTools.brushes button { width:100%; font-size:11px; border-radius:12px }
+#treeTools.brushes canvas { width:min(100%,42px) }
+@media(max-width:510px) {
+  #treeTools.brushes { grid-template-columns:repeat(5,minmax(0,1fr)); padding:0 }
+  #treeTools.brushes canvas { width:30px }
+}
+@media(max-height:540px) {
+  #treeTools.brushes { grid-template-columns:repeat(9,minmax(0,1fr)) }
+  #treeTools.brushes canvas { width:24px }
+  #treeTools.brushes button { font-size:9px }
+}
+#treeTools.brushes { grid-template-columns:repeat(10,minmax(0,1fr)) }
+#brushStudio {
+  margin:auto; width:min(480px,95vw); max-height:94dvh; padding:16px; border:0; border-radius:24px;
+  color:#123e57; background:white; font:650 14px system-ui; box-shadow:0 16px 60px #00193466;
+}
+#brushStudio::backdrop { background:#061c3e88; backdrop-filter:blur(3px) }
+#brushStudio button,#brushStudio select {
+  background:#e7f3f7; color:inherit; border:0; font:750 13px system-ui;
+  padding:8px 11px; border-radius:16px; cursor:pointer;
+}
+#brushModes { display:flex; gap:5px; margin:12px 0 }
+#brushModes button { flex:1 }
+#brushStudio button[aria-pressed=true],#brushStudio #brushSave { background:#126577; color:white }
+#brushStudio #brushUse { background:#c72448; color:white }
+#brushPad { display:block; width:100%; background:radial-gradient(ellipse at bottom,#265e75,#0b233e); touch-action:none; border-radius:16px; cursor:crosshair; margin-bottom:10px }
+#brushTip,#brushStatus { font-size:12px; margin:10px 0 }
+#brushName { min-width:110px; flex:1; border:1px solid #b7ced9; border-radius:12px; padding:8px }
+#brushStudio label { display:flex; gap:6px; align-items:center; font-size:13px }
+#brushStudio input[type=color] { width:40px; border:none; background:none; cursor:pointer }
+.brush-ranges { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px }
+.brush-ranges input { width:100px; accent-color:#126577 }
+@media(max-width:540px) {
+  #treeTools.brushes { grid-template-columns:repeat(5,minmax(0,1fr)) }
+}
+@media(max-height:540px) {
+  #treeTools.brushes { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  #treeTools.brushes canvas { width:19px; display:inline-block; vertical-align:middle }
+}
+#glitterFiles:not([hidden]),#glitterThumbs { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#glitterFiles { margin-top:12px }
+#glitterThumbs img { width:30px; height:30px; object-fit:contain; vertical-align:middle }
+#glitterThumbs button { padding:3px 6px; border-radius:8px }
+#glitterSize { width:90px; accent-color:#126577 }
+#paintTile:not([hidden]) { display:flex; align-items:center; gap:12px; margin:12px 0 }
+#tilePad { flex:none; width:min(35vw,145px); touch-action:none; cursor:crosshair; border-radius:6px; background:repeating-conic-gradient(#cbd8e0 0 25%,#f6fafc 0 50%) 0 0 / 16px 16px }
+#brushStudio #paintTile button { padding:6px 8px; margin-bottom:5px; font-size:12px }
+#paintTile #tileInks button { border-bottom:5px solid }
+#tileRepeat { width:95px; accent-color:#126577 }
+@media(max-width:420px) {
+  #paintTile:not([hidden]) { flex-direction:column; align-items:stretch }
+  #tilePad { width:165px; align-self:center }
+}
+#treeSaveStatus:not(:empty) {
+  position:absolute; bottom:6px; right:4px; z-index:1; pointer-events:none;
+  padding:5px 10px; border-radius:20px; background:#125945; color:white;
+  font:700 12px system-ui;
+}
+#treeSaveStatus.failed { background:#a31639 }

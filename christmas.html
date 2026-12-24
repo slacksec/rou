@@ -129,94 +129,6 @@
       gap: 6px;
     }
 
-    .tree {
-      position: relative;
-      width: 170px;
-      height: 260px;
-      cursor: pointer;
-    }
-
-    .tree-layer {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 80px solid transparent;
-      border-right: 80px solid transparent;
-      border-bottom: 90px solid #0b8a3e;
-      filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.7));
-      z-index: 1;
-    }
-
-    .layer-top {
-      top: 28px;
-      border-bottom-color: #0b8a3e;
-    }
-
-    .layer-mid {
-      top: 78px;
-      border-bottom-color: #0fa34c;
-    }
-
-    .layer-bottom {
-      top: 128px;
-      border-bottom-color: #16ca5e;
-    }
-
-    .tree-trunk {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 38px;
-      height: 40px;
-      background: #5c3b1e;
-      border-radius: 4px;
-      z-index: 1;
-    }
-
-    .tree-star {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 2.1rem;
-      filter: drop-shadow(0 0 8px rgba(255, 255, 160, 1));
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .tree-lights span {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #555555;
-      box-shadow: none;
-      z-index: 2;
-    }
-
-    .tree-lights span:nth-child(1) { top: 90px; left: 50px; }
-    .tree-lights span:nth-child(2) { top: 110px; left: 95px; }
-    .tree-lights span:nth-child(3) { top: 140px; left: 65px; }
-    .tree-lights span:nth-child(4) { top: 155px; left: 115px; }
-    .tree-lights span:nth-child(5) { top: 185px; left: 45px; }
-
-    .lights-on .tree-lights span {
-      background: #ffd166;
-      box-shadow: 0 0 8px rgba(255, 220, 160, 0.9);
-      animation: twinkle 1.2s infinite alternate;
-    }
-
-    @keyframes twinkle {
-      from { opacity: 0.5; transform: scale(0.8); }
-      to { opacity: 1; transform: scale(1.2); }
-    }
-
-    .tree-label {
-      font-size: 0.85rem;
-      opacity: 0.82;
-    }
-
     .countdown-grid {
       display: flex;
       flex-wrap: wrap;
@@ -503,6 +415,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="tree-workshop.css">
   <script src="admin-abuse.js?v=music-save-1" defer></script>
 </head>
 <body>
@@ -528,24 +441,17 @@
         <h1 class="hero-title">✨ Merry Christmas & Happy Holidays ✨</h1>
         <p class="hero-text">
           Welcome to the secret Christmas page. Click things. See what happens.
-          Snow falls, lights blink, Santa talks, and there’s a crown Boss waiting for elf bonks.
+          Snow falls, a tree needs decorating, Santa talks, and there’s a crown Boss waiting for elf bonks.
         </p>
         <p class="hero-tip">
           Tip: Sword = 4 dmg, Bow = 3 dmg, Mace = 1 dmg on ground but 7 dmg if you jump-hit (crit).
         </p>
       </div>
       <div class="tree-wrapper" id="tree-section">
-        <div id="tree" class="tree lights-on" title="Click to toggle lights">
-          <div class="tree-layer layer-top"></div>
-          <div class="tree-layer layer-mid"></div>
-          <div class="tree-layer layer-bottom"></div>
-          <div class="tree-trunk"></div>
-          <div class="tree-lights">
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="tree-star">⭐</div>
-        </div>
-        <div id="treeLabel" class="tree-label">Lights: ON (click to toggle)</div>
+        <button id="tree" aria-haspopup="dialog">
+          <canvas id="treePreview" width="480" height="520"></canvas>
+          <span id="treeLabel">This tree looks a little bland. Click to decorate!</span>
+        </button>
       </div>
     </section>
 
@@ -620,7 +526,7 @@
     <section id="santa-boss">
       <h2>🎅 Santa & 👑 Christmas Boss Battle</h2>
       <p style="font-size:0.9rem; opacity:0.86; margin-bottom:10px;">
-        Talk to Santa for Christmas jokes.  
+        Talk to Santa for a Christmas pun or a wholesome tip.
         Then, IF you want, press Play to fight the crown Boss. If you don’t, it just sits there chill.
       </p>
 
@@ -632,7 +538,6 @@
             Very jolly. Powered by cookies, hot chocolate, and terrible puns.
           </div>
           <div class="character-buttons">
-            <button class="char-btn" id="santaJokeBtn">Tell me a joke</button>
             <button class="char-btn" id="santaPunBtn">Christmas pun</button>
             <button class="char-btn" id="santaTipBtn">Wholesome tip</button>
           </div>
@@ -663,7 +568,7 @@
           </div>
           <canvas id="bossGame" width="480" height="260"></canvas>
           <div class="boss-game-text" id="bossGameText">
-            Boss battle idle. Choose a difficulty: Easy (lol), Normal, or Hard (beat Normal to unlock).
+            Boss battle idle. Choose a difficulty: Easy, Normal, or Hard (beat Normal to unlock).
           </div>
         </div>
       </div>
@@ -673,17 +578,155 @@
   <footer>
     Made with ❤️ by Calvin · © 2025
   </footer>
+<dialog id="workshop" aria-labelledby="workshopTitle">
+  <div id="workshopSnow" aria-hidden="true"></div>
+  <div class="tree-actions">
+    <button id="treeReset">↻ Reset</button>
+    <h2 id="workshopTitle">Tree workshop</h2>
+    <button id="treeDone">Done ✓</button>
+  </div>
+  <div class="tree-stage">
+    <button id="decShelfOpen" aria-haspopup="dialog">My Decorations</button>
+    <button id="treesOpen" aria-haspopup="dialog">My Trees</button>
+    <button id="treeShake">Shake</button>
+    <button id="treeNight">☾ Night</button>
+    <span id="treeSaveStatus" role="status"></span>
+    <canvas id="snowGlow" width="1600" height="224" aria-hidden="true"></canvas>
+    <canvas id="treeArt" width="960" height="1040" aria-label="Decorate the fir tree" aria-describedby="treeHint"></canvas>
+  </div>
+  <p id="treeHint" aria-live="polite"></p>
+  <div class="tree-dock">
+    <div id="treeSections" role="group" aria-label="Decoration sections"></div>
+    <div id="treeTools" role="group" aria-label="Decorating tools"></div>
+    <div id="treePatterns" role="group" aria-label="Pattern for new strings">
+      <button>Twinkle</button>
+      <button>Stagger</button>
+      <button>Chase</button>
+      <button>Pulse</button>
+    </div>
+    <label id="lightRateRow">Speed
+      <input id="lightRate" type="range" min="0.25" max="3" step="0.25" value="1">
+      <output id="lightRateValue" for="lightRate">1×</output>
+    </label>
+    <label id="treeSizeRow" hidden>Size
+      <input id="treeSize" type="range" min="40" max="180" step="5" value="100">
+      <output id="treePercent" for="treeSize">100%</output>
+    </label>
+    <div id="treeColors" role="group" aria-label="Decoration and spray colour">
+      <label title="Custom colour"><input type="color" id="treeColor" aria-label="Custom colour" value="#f03958"></label>
+      <button id="treeUndo" disabled>↶ Undo</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="treesDialog" aria-labelledby="treesTitle">
+  <div class="dec-head"><h2 id="treesTitle">My Trees</h2><button id="treesClose" aria-label="Close My Trees">×</button></div>
+  <label for="treeName">Current tree name</label>
+  <div class="dec-line">
+    <input id="treeName" maxlength="40" placeholder="My Christmas tree">
+    <button id="treeUpdate">Save changes</button>
+    <button id="treeNew">New tree</button>
+  </div>
+  <p id="treeStatus" role="status"></p>
+  <div id="treeList"></div>
+</dialog>
+<dialog id="decShelf" aria-labelledby="decShelfTitle">
+  <div class="dec-head">
+    <h2 id="decShelfTitle">My Decorations</h2>
+    <button id="decShelfClose" aria-label="Close My Decorations">×</button>
+  </div>
+  <p id="decShelfStatus" role="status"></p>
+  <div id="decList"></div>
+</dialog>
+<dialog id="brushStudio" aria-labelledby="brushTitle">
+  <div class="dec-head"><h2 id="brushTitle">Brush maker</h2><button id="brushClose" aria-label="Close brush maker">×</button></div>
+  <div id="brushModes"><button>Snowflake</button><button>Glitter</button><button>Paint</button></div>
+  <canvas id="brushPad" width="840" height="420" aria-label="Draw here to design or test your brush"></canvas>
+  <div class="dec-line">
+    <button id="brushUndo">Undo</button><button id="brushClear">Clear</button>
+    <button id="brushDefault">Starter design</button>
+  </div>
+  <p id="brushTip"></p>
+  <div class="dec-line">
+    <label>Colour <input id="brushFirst" type="color"></label>
+    <label>Accent <input id="brushLast" type="color"></label>
+    <label id="brushStyleLabel">Style <select id="brushStyle"></select></label>
+  </div>
+  <div id="paintTile" hidden>
+    <canvas id="tilePad" width="256" height="256" aria-label="Draw your repeating tile"></canvas>
+    <div>
+      <div id="tileInks"><button data-ink="1">Colour</button><button data-ink="2">Accent</button><button data-ink="0">Erase</button></div>
+      <div id="tilePresets"><button>Candy</button><button>Checks</button><button>Dots</button><button>Blank</button></div>
+      <button id="tileUndo">Undo tile</button>
+      <button id="tileImport">＋ Add image</button>
+      <button id="tileRemove" hidden>Remove image</button>
+      <input id="tileFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+      <label>Tile size <input id="tileRepeat" type="range" min="8" max="80" step="2"></label>
+    </div>
+  </div>
+  <div id="glitterFiles" hidden>
+    <button id="glitterAdd">＋ Add images</button>
+    <input id="glitterInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+    <div id="glitterThumbs"></div>
+    <label>Image size <input id="glitterSize" type="range" min="5" max="32" value="16"></label>
+  </div>
+  <div class="brush-ranges">
+    <label><span id="brushAmountLabel"></span><input type="range" id="brushAmount" min="1" max="12"></label>
+    <label>Opacity<input type="range" id="brushOpacity" min="10" max="100" step="5"></label>
+  </div>
+  <div class="dec-line dec-save">
+    <input id="brushName" maxlength="40" aria-label="Brush name" placeholder="Name your brush">
+    <button id="brushSave">Save to My Decorations</button>
+  </div>
+  <p id="brushStatus" role="status"></p>
+  <div class="dec-line dec-foot"><button id="brushCancel">Cancel</button><button id="brushUse">Use brush</button></div>
+</dialog>
+<dialog id="decEditor" aria-labelledby="decTitle">
+  <div class="dec-head">
+    <h2 id="decTitle">Light studio</h2>
+    <button id="decClose" aria-label="Cancel editing">×</button>
+  </div>
+  <canvas id="decPreview" width="960" height="232" aria-label="Live design preview"></canvas>
+  <div id="decMotion">
+    <label>Pattern <select id="decPattern">
+      <option>Twinkle</option><option>Stagger</option><option>Chase</option><option>Pulse</option>
+    </select></label>
+    <label>Speed <input id="decSpeed" type="range" min="0.25" max="3" step="0.25"><output for="decSpeed" id="decRate"></output></label>
+  </div>
+  <div id="decSizes">
+    <label>String size <input id="stringSize" type="range" min="40" max="180" step="5"><output id="stringPercent" for="stringSize"></output></label>
+    <label>Bulb size <input id="bulbSize" type="range" min="50" max="150" step="5"><output id="bulbPercent" for="bulbSize"></output></label>
+  </div>
+  <div id="decSequence">
+    <div class="dec-line"><strong id="decIndex"></strong>
+      <button id="decMinus" aria-label="Remove selected piece">−</button>
+      <button id="decPlus" aria-label="Add a piece">+</button>
+      <button id="decAll">Apply to all</button>
+    </div>
+    <div id="decPieces" role="group" aria-label="Select a piece"></div>
+  </div>
+  <div class="dec-line">
+    <label>Shape <select id="decShape"></select></label>
+    <label>Colour <input id="decTint" type="color"></label>
+  </div>
+  <div id="decSwatches"></div>
+  <div class="dec-line">
+    <button id="decUpload">＋ Add image</button>
+    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="decFile" hidden>
+    <button id="decRemove" hidden>Remove image</button>
+  </div>
+  <div class="dec-line dec-save">
+    <input id="decName" maxlength="40" aria-label="Design name" placeholder="Name your design">
+    <button id="decSave">Save to My Decorations</button>
+  </div>
+  <p id="decMessage" role="status"></p>
+  <div class="dec-line dec-foot">
+    <button id="decCancel">Cancel</button>
+    <button id="decApply">Use design</button>
+  </div>
+</dialog>
+<script src="tree-workshop.js"></script>
 <script src="achievements.js"></script>
 <script>
-  // Tree
-  const tree = document.getElementById("tree");
-  const treeLabel = document.getElementById("treeLabel");
-  tree.addEventListener("click", () => {
-    tree.classList.toggle("lights-on");
-    const on = tree.classList.contains("lights-on");
-    treeLabel.textContent = "Lights: " + (on ? "ON" : "OFF") + " (click to toggle)";
-  });
-
   // Countdown
   const daysEl = document.getElementById("days");
   const hoursEl = document.getElementById("hours");
@@ -727,7 +770,9 @@
   let snowEnabled = true;
   const snowToggle = document.getElementById("snowToggle");
 
-  function createSnowflake() {
+  const workshop = document.getElementById("workshop");
+  const workshopSnow = document.getElementById("workshopSnow");
+  function createSnowflake(scatter = false) {
     if (!snowEnabled) return;
     const snowflake = document.createElement("div");
     snowflake.className = "snowflake";
@@ -735,10 +780,22 @@
     snowflake.style.width = size + "px";
     snowflake.style.height = size + "px";
     snowflake.style.left = Math.random() * window.innerWidth + "px";
-    snowflake.style.setProperty("--duration", (5 + Math.random() * 6) + "s");
-    document.body.appendChild(snowflake);
+    const duration = 5 + Math.random() * 6;
+    snowflake.style.setProperty("--duration", duration + "s");
+    if (scatter) snowflake.style.animationDelay = -Math.random() * duration + "s";
+    (workshop.open ? workshopSnow : document.body).appendChild(snowflake);
     setTimeout(() => snowflake.remove(), 12000);
   }
+
+  // Start each view with snow already in flight, using the page's snow setting.
+  function fillSnow() {
+    for (let i = 0; i < 20; i++) createSnowflake(true);
+  }
+  document.getElementById("tree").addEventListener("click", fillSnow);
+  workshop.addEventListener("close", () => {
+    workshopSnow.replaceChildren();
+    fillSnow();
+  });
 
   let snowToggleClicks = 0;
   snowToggle.addEventListener("click", () => {
@@ -818,22 +875,8 @@
 
   // Santa
   const santaOutput = document.getElementById("santaOutput");
-  const santaJokeBtn = document.getElementById("santaJokeBtn");
   const santaPunBtn = document.getElementById("santaPunBtn");
   const santaTipBtn = document.getElementById("santaTipBtn");
-
-  const santaJokes = [
-    "Why did Santa go to music school? So he could improve his wrapping skills!",
-    "What do elves learn in school? The elf-abet.",
-    "Why was the snowman looking through the carrots? He was picking his nose.",
-    "What do you call a cat on the beach at Christmas? Sandy Claws.",
-    "Why did Santa’s helper see the doctor? Because he had low ‘elf’ esteem.",
-    "What do you get if you cross a snowman and a dog? Frostbite.",
-    "Why is it so cold at Christmas? Because it’s Decembrrrrr.",
-    "What do you call a snowman with a six-pack? An abdominal snowman.",
-    "Why did Santa’s reindeer practice their jokes? They wanted to sleigh the audience.",
-    "What do you call Santa when he stops moving? Santa Pause."
-  ];
 
   const santaPuns = [
     "This Christmas, I’m on the ‘nice-ish’ list. It’s… a gray area.",
@@ -856,9 +899,6 @@
     "Try to remember one good thing about this year. That’s your real present."
   ];
 
-  santaJokeBtn.addEventListener("click", () => {
-    santaOutput.textContent = randomFrom(santaJokes);
-  });
   santaPunBtn.addEventListener("click", () => {
     santaOutput.textContent = randomFrom(santaPuns);
   });
@@ -913,7 +953,7 @@
   let tutorialAttackTimer = 0;
 
   const keys = {};
-  document.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+  document.addEventListener("keydown", e => { if (!document.getElementById("workshop").open) keys[e.key.toLowerCase()] = true; });
   document.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
   const groundY = canvas.height - 30;
@@ -961,18 +1001,49 @@
   let stunSpin = 0;
   let earthquakeTimer = 0;
 
-  const hitBossLines = [
-    "You slash with your candy cane. The Boss: “That’s *too* sweet!”",
+  const swordHitLines = [
+    "You slash with your candy cane. The Boss: “That’s too sweet!”",
+    "Your candy cane hooks the crown and tips it sideways.",
+    "Peppermint slash! Boss: “I JUST brushed my teeth!”",
+    "Your sword clips a bell off the Boss’s hat. Ding!",
+    "Candy cane strike! The Boss checks for cavities.",
+    "Your blade leaves a red stripe. The Boss tries to wipe it off."
+  ];
+
+  const arrowHitLines = [
     "Ice arrow hits! Boss complains: “I said ‘no ice’!”",
+    "Your arrow pins the Boss’s scarf to the throne.",
+    "Bullseye! A tiny icicle grows on the Boss’s nose.",
+    "Your ice arrow freezes one royal eyebrow in place.",
+    "The arrow lands. Boss: “Wh-wh-who turned down the heat?”",
+    "An ice arrow rings the crown like a dinner bell."
+  ];
+
+  const maceHitLines = [
     "Festive hit! The Boss drops a gingerbread man in shock.",
-    "Your combo is so sparkly the Boss needs sunglasses."
+    "Your combo is so sparkly the Boss needs sunglasses.",
+    "Your mace taps a royal toe. Boss: “Those were new boots!”",
+    "A little bonk shakes a gumdrop loose.",
+    "The Boss barely flinches. Try swinging the mace midair!",
+    "Your mace dents a shin guard. Boss: “That’ll buff out.”"
   ];
 
   const maceCritLines = [
     "Perfect jump bonk! The crown actually rattles.",
     "Mace crit! Boss: “That was NOT in the Christmas manual.”",
-    "You slam the crown with a full jump swing. Massive jingle-damage."
+    "You slam the crown with a full jump swing. Massive jingle-damage.",
+    "Flying mace crit! The crown lands three sizes flatter.",
+    "You drop from above. The Boss is seeing flying reindeer.",
+    "Airborne bonk! Every bell in the workshop rings at once."
   ];
+
+  const lastHitLine = new Map();
+  function pickHitLine(lines) {
+    const previous = lastHitLine.get(lines);
+    const line = randomFrom(lines.filter(candidate => candidate !== previous));
+    lastHitLine.set(lines, line);
+    return line;
+  }
 
   const bossHitYouLines = [
     "Snowball to the face! That’s one way to chill out.",
@@ -1847,7 +1918,7 @@ function updateTutorialStep(dt) {
           } else {
             boss.hp = Math.max(0, boss.hp - 3);
             bossGameText.textContent =
-              boss.hp === 0 ? randomFrom(winLines) : randomFrom(hitBossLines);
+              boss.hp === 0 ? randomFrom(winLines) : pickHitLine(arrowHitLines);
             if (boss.hp === 0) {
               boss.alive = false;
               unlockHardMode();
@@ -2075,7 +2146,7 @@ function updateTutorialStep(dt) {
           } else {
             boss.hp = Math.max(0, boss.hp - 4);
             bossGameText.textContent =
-              boss.hp === 0 ? randomFrom(winLines) : randomFrom(hitBossLines);
+              boss.hp === 0 ? randomFrom(winLines) : pickHitLine(swordHitLines);
             if (boss.hp === 0) {
               boss.alive = false;
               unlockHardMode();
@@ -2115,7 +2186,7 @@ function updateTutorialStep(dt) {
             bossGameText.textContent =
               boss.hp === 0
                 ? randomFrom(winLines)
-                : (isCrit ? randomFrom(maceCritLines) : randomFrom(hitBossLines));
+                : pickHitLine(isCrit ? maceCritLines : maceHitLines);
             if (boss.hp === 0) {
               boss.alive = false;
               unlockHardMode();
@@ -2190,7 +2261,7 @@ function updateTutorialStep(dt) {
       ctx.fillText("Christmas Boss Battle", 80, 80);
       ctx.font = "11px system-ui";
       ctx.fillText("Choose a difficulty to start:", 80, 100);
-      ctx.fillText("Easy (lol), Normal (with tutorial), or Hard (beat Normal first).", 80, 116);
+      ctx.fillText("Easy, Normal (with tutorial), or Hard (beat Normal first).", 80, 116);
       ctx.restore();
       return;
     }
@@ -2464,8 +2535,10 @@ function updateTutorialStep(dt) {
   function gameLoop(timestamp) {
     const dt = timestamp - lastTime;
     lastTime = timestamp;
-    update(dt);
-    draw();
+    if (!document.getElementById("workshop").open) {
+      update(dt);
+      draw();
+    }
     requestAnimationFrame(gameLoop);
   }
 
@@ -2474,7 +2547,7 @@ function updateTutorialStep(dt) {
   });
 
   bossGameText.textContent =
-    "Boss battle idle. Choose a difficulty: Easy (lol), Normal, or Hard (beat Normal to unlock).";
+    "Boss battle idle. Choose a difficulty: Easy, Normal, or Hard (beat Normal to unlock).";
 
   requestAnimationFrame(gameLoop);
 </script>
