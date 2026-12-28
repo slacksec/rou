@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="assets/april.js" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Worse Time Simulator</title>
@@ -51,7 +52,9 @@
 
     window.addEventListener('message', (event) => {
       if (event.source !== knightGame.contentWindow || event.origin !== 'null' || event.data !== 'rou:roaring-knight-win') return;
-      ROUAchievements.unlock('roaring-knight-win', '...', 'assets/roaring-knight.png', 'knightHead');
+      if (ROUAchievements.unlock('roaring-knight-win', '...', 'assets/roaring-knight.png', 'knightHead')) {
+        ROUAchievements.show('Roaring Knight banner unlocked in the shop', 'assets/roaring-knight.png', 'knightHead');
+      }
     });
   </script>
 </body>

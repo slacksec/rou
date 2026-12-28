@@ -1,0 +1,67 @@
+@media (any-pointer: fine) {
+  html.gaster-cursor, html.gaster-cursor body, html.gaster-cursor body * {
+    cursor: url("gaster-cursor.svg") 22 1, auto !important;
+  }
+}
+
+html.gaster-firing, html.gaster-firing body, html.gaster-firing body * {
+  cursor: none !important;
+}
+.gaster-shot {
+  position: fixed;
+  inset: auto;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2147483647;
+}
+.gaster-shot::backdrop { background: none; pointer-events: none; }
+.gaster-shot::after, .gaster-shot::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.gaster-shot::after {
+  width: 57px;
+  height: 44px;
+  top: 5.5px;
+  left: -28.5px;
+  transform: rotate(90deg);
+  image-rendering: pixelated;
+  background: var(--jaw0) center no-repeat;
+  animation: gaster-jaw 500ms steps(1, end) both;
+}
+@keyframes gaster-jaw {
+  0%, 94% { background-image: var(--jaw0); }
+  7%, 87% { background-image: var(--jaw1); }
+  14%, 80% { background-image: var(--jaw2); }
+  21%, 73% { background-image: var(--jaw3); }
+  28%, 66% { background-image: var(--jaw4); }
+}
+.gaster-shot::before {
+  left: -9px;
+  top: 38px;
+  width: 18px;
+  height: 100vh;
+  transform-origin: top;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(90deg, #19bcff, #adfbff 15%, white 30% 70%, #adfbff 85%, #19bcff);
+  box-shadow: 0 0 5px #09cfff, 0 0 16px #139aff;
+  animation: gaster-beam 500ms ease-out both;
+}
+@keyframes gaster-beam {
+  0%, 20% { transform: scale(.1, 0); opacity: 0; }
+  28% { transform: scale(.35, 1); opacity: 1; }
+  36% { transform: scale(1.25, 1); }
+  60% { transform: scale(1, 1); opacity: 1; }
+  77%, 100% { transform: scale(0, 1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gaster-shot::before { animation: none; height: 54px; opacity: .65; box-shadow: none; }
+  .gaster-shot::after { animation: none; background-image: var(--jaw4); }
+}

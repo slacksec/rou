@@ -1,0 +1,31 @@
+@keyframes moaiFade {
+  from { transform: scale(0) rotate(-20deg); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+html.moai-wall body, .shop-sample.moai-pattern {
+  background-color: #f0ede5;
+  background-image: linear-gradient(#f0ede582, #f0ede582), var(--moai-pattern);
+  background-size: auto, 960px 960px;
+}
+.shop-sample.moai-pattern { background-size: auto, 600px 600px; }
+html.moai-cursor, html.moai-cursor body, html.moai-cursor body * {
+  cursor: url('moai.svg') 18 3, auto !important;
+}
+.moai-trail {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3000;
+  font-size: 21px;
+  animation: stone-drop .48s ease-out forwards;
+}
+@keyframes stone-drop {
+  to { transform: translateY(38px) rotate(24deg) scale(.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moai-motion #hi, .shop-sample.moai-shake { animation: stone-shake 2s infinite; }
+}
+@keyframes stone-shake {
+  0%, 72%, 100% { transform: none; }
+  78%, 90% { transform: translateX(-4px) rotate(-3deg); }
+  84%, 96% { transform: translateX(4px) rotate(3deg); }
+}

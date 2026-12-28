@@ -1,0 +1,81 @@
+const shopCursor = (() => {
+  const key = 'rouCursor';
+  const root = document.documentElement;
+  const frames = [];
+  let shot;
+  let stopTimer;
+
+  function stopShot() {
+    clearTimeout(stopTimer);
+    shot?.remove();
+    shot = null;
+    root.classList.remove('gaster-firing');
+    window.removeEventListener('pointermove', follow);
+  }
+
+  function follow(event) {
+    if (!shot || event.pointerType === 'touch') return;
+    shot.style.left = event.clientX + 'px';
+    shot.style.top = event.clientY + 'px';
+  }
+
+  function fire(event) {
+    if (event.button !== 0 || !event.isPrimary || event.pointerType === 'touch' ||
+        !root.classList.contains('gaster-cursor') || !matchMedia('(any-pointer: fine)').matches) return;
+    stopShot();
+    shot = document.createElement('div');
+    shot.className = 'gaster-shot';
+    shot.setAttribute('aria-hidden', 'true');
+    frames.forEach((frame, i) => shot.style.setProperty('--jaw' + i, 'url("' + frame.src + '")'));
+    follow(event);
+    // A manual popover keeps the beam above an open shop without taking focus.
+    if (shot.showPopover) shot.popover = 'manual';
+    document.body.append(shot);
+    shot.showPopover?.();
+    root.classList.add('gaster-firing');
+    window.addEventListener('pointermove', follow);
+    stopTimer = setTimeout(stopShot, 500);
+  }
+
+  window.addEventListener('pointerdown', fire, { capture: true, passive: true });
+  window.addEventListener('blur', stopShot);
+  window.addEventListener('pagehide', stopShot);
+  document.addEventListener('pointerleave', stopShot);
+  function unlocked() {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem('rouAchievements'))?.['sans-normal']);
+    } catch {
+      return false;
+    }
+  }
+  function current() {
+    if (localStorage.getItem(key) === 'moai' && hiOptions.unlocked('moai')) return 'moai';
+    return unlocked() && localStorage.getItem(key) === 'gaster' ? 'gaster' : 'normal';
+  }
+  function apply() {
+    const cursor = current();
+    root.classList.toggle('moai-cursor', cursor === 'moai');
+    const enabled = cursor === 'gaster';
+    root.classList.toggle('gaster-cursor', enabled);
+    if (!enabled) stopShot();
+    else if (!frames.length) {
+      for (let i = 0; i < 5; i++) {
+        const frame = new Image();
+        frame.src = 'assets/sans-fight/source/Animations/GasterBlaster/Fire/00' + i + '.png';
+        frames.push(frame);
+      }
+    }
+  }
+  function equip(id) {
+    if (id === 'normal') localStorage.removeItem(key);
+    else if (id === 'moai' && hiOptions.unlocked(id)) localStorage.setItem(key, id);
+    else if (id === 'gaster' && unlocked()) localStorage.setItem(key, id);
+    apply();
+  }
+  window.addEventListener('pageshow', apply);
+  window.addEventListener('storage', event => {
+    if ([key, 'rouAchievements', null].includes(event.key)) apply();
+  });
+  apply();
+  return { unlocked, current, equip };
+})();

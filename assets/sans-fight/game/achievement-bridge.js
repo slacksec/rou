@@ -20,11 +20,13 @@
           // Win1 follows the final attack, when Sans concedes victory.
           normalRun = false;
           try {
-            window.parent.ROUAchievements?.unlock(
+            const achievements = window.parent.ROUAchievements;
+            const firstWin = achievements?.unlock(
               'sans-normal',
               "time to go to Grillby's",
               'assets/sans-fight/source/Animations/SansHead/Default/000.png'
             );
+            if (firstWin) achievements.show('Gaster Blaster cursor unlocked in the shop', 'assets/gaster-cursor.svg');
           } catch (error) {
             // Storage restrictions must never interrupt the game's victory sequence.
             console.warn('Could not save the Sans achievement:', error);

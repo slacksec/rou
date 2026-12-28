@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="assets/april.js" defer></script>
+  <link rel="stylesheet" href="assets/moai.css">
+  <script src="assets/moai.js" defer></script>
   <meta charset="UTF-8">
   <title>Hi</title>
   <link rel="stylesheet" href="assets/roaring-knight-icon.css">
+  <link rel="stylesheet" href="assets/shop-cursor.css">
+  <script src="assets/shop-cursor.js" defer></script>
   <style>
     body {
       margin: 0;
@@ -27,6 +32,15 @@
       height: auto;
       display: block;
       image-rendering: pixelated;
+    }
+    #hi .knight-banner {
+      width: min(400px, 94vw);
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 1px 1px #19122299);
+    }
+    @media (max-width: 425px), (max-height: 410px) {
+      #hi .knight-banner { width: min(200px, 94vw); }
     }
     #achievementToast {
       position: fixed;
@@ -253,6 +267,7 @@
       z-index: 999;
     }
   </style>
+  <script src="assets/hi-options.js"></script>
   <script src="admin-abuse.js?v=music-save-1" defer></script>
 </head>
 <body>
@@ -311,7 +326,6 @@
   <script>
     // 🗿 April Fools moai spam
     const MOAI_MAX = 200;
-    const BOOM_SRC = 'https://cdn.pixabay.com/download/audio/2025/08/29/audio_437b300d21.mp3?filename=bithuh-vine-boom-392646.mp3';
     let moaiCount = 0;
     let moaiInterval = null;
 
@@ -354,6 +368,8 @@
         return;
       }
       const el = document.createElement('span');
+      el.className = 'prank-moai';
+      el.setAttribute('aria-hidden', 'true');
       el.textContent = '🗿';
       el.style.cssText = `
         position: fixed;
@@ -365,38 +381,25 @@
         animation: moaiFade 0.3s ease-out;
       `;
       document.body.appendChild(el);
-      const boom = new Audio(BOOM_SRC);
+      const boom = new Audio(moai.boomSource);
       boom.volume = Math.max(0.05, 0.4 - moaiCount * 0.0015);
       boom.play().catch(() => {});
       moaiCount++;
     }
 
-    // Only run on April 1st
-    const now = new Date();
-    if (now.getMonth() === 3 && now.getDate() === 1) {
-      const style = document.createElement('style');
-      style.textContent = `@keyframes moaiFade { from { transform: scale(0) rotate(-20deg); opacity:0; } to { transform: scale(1) rotate(0deg); opacity:1; } }`;
-      document.head.appendChild(style);
+    function startMoaiPrank() {
+      clearInterval(moaiInterval);
+      document.querySelectorAll('.prank-moai').forEach(el => el.remove());
+      moaiCount = 0;
       moaiInterval = setInterval(spawnMoai, 180);
     }
-
-    // Load the saved Hi button mode
-    let isOGMode = localStorage.getItem('ogMode') === 'true';
-    let isDeltaruneMode = localStorage.getItem('deltaruneMode') === 'true';
-    let isBrainrotMode = localStorage.getItem('brainrotMode') === 'true';
-
-    function saveHiMode(mode) {
-      isOGMode = mode === 'og';
-      isDeltaruneMode = mode === 'deltarune';
-      isBrainrotMode = mode === 'brainrot';
-      localStorage.setItem('ogMode', String(isOGMode));
-      localStorage.setItem('deltaruneMode', String(isDeltaruneMode));
-      localStorage.setItem('brainrotMode', String(isBrainrotMode));
+    const now = new Date();
+    if (now.getMonth() === 3 && now.getDate() === 1) {
+      startMoaiPrank();
     }
 
     const CURRENT_UPDATE = 3;
     const CHANGELOG_KEY = 'rouLastSeenUpdate';
-    const DELTARUNE_GIF = 'https://media.tenor.com/pDlPbgvTF8cAAAAM/deltarune-delta-rune.gif';
 
     function updateSettingsGlow() {
       const lastSeenUpdate = Number(localStorage.getItem(CHANGELOG_KEY) || 0);
@@ -405,30 +408,36 @@
 
     updateSettingsGlow();
 
-    function setHiNormal() {
-      document.getElementById('hi').textContent = 'Hi';
+    function renderHi() {
+      const hi = document.getElementById('hi');
+      const banner = hiOptions.banner();
+      if (hiOptions.pictures[banner]) {
+        const image = new Image();
+        image.src = hiOptions.pictures[banner];
+        image.alt = banner === 'knight' ? 'Roaring Knight' : 'Deltarune';
+        image.className = banner + '-banner';
+        hi.replaceChildren(image);
+      } else {
+        hi.textContent = { brainrot: '67', og: 'Welcome, OG user!', moai: '🗿' }[banner] || 'Hi';
+      }
+      const normal = banner === 'normal' && hiOptions.shortcut() === 'normal';
+      document.getElementById('revertBtn').style.display = normal ? 'none' : 'block';
     }
 
-    function applyDeltaruneMode() {
-      document.getElementById('hi').innerHTML = `<img src="${DELTARUNE_GIF}" alt="Deltarune">`;
-    }
-
-    // Apply special modes if enabled
-    if (isBrainrotMode) {
-      document.getElementById('hi').textContent = '67';
-      updateRevertButton();
-    } else if (isDeltaruneMode) {
-      applyDeltaruneMode();
-      updateRevertButton();
-    } else if (isOGMode) {
-      document.getElementById('hi').textContent = 'Welcome, OG user!';
-      updateRevertButton();
-    }
+    renderHi();
+    window.addEventListener('pageshow', event => { if (event.persisted) renderHi(); });
+    window.addEventListener('storage', event => {
+      if (['ogMode', 'brainrotMode', 'deltaruneMode', 'knightMode', 'moaiMode', 'rouAchievements', 'rouHiShortcut', null].includes(event.key)) renderHi();
+    });
 
     // Original rickroll function, now delayed long enough to celebrate the unlock.
     function originalHiClick() {
       const firstUnlock = unlockWithPopup('first-click', 'First Click');
-      if (isBrainrotMode) {
+      if (hiOptions.shortcut() === 'moai') {
+        startMoaiPrank();
+        return;
+      }
+      if (hiOptions.shortcut() === 'brainrot') {
         window.location.href = 'https://www.youtube.com/shorts/Qi9zMpovu6Y';
         return;
       }
@@ -528,49 +537,27 @@
       updateSettingsGlow();
     };
 
-    // Update revert button visibility
-    function updateRevertButton() {
-      const revertBtn = document.getElementById('revertBtn');
-      if (isOGMode || isDeltaruneMode || isBrainrotMode) {
-        revertBtn.style.display = 'block';
-      } else {
-        revertBtn.style.display = 'none';
-      }
-    }
-
-    // Password submit - Change Hi mode
+    // Only successful codes unlock shop items.
     document.getElementById('submitPassword').onclick = () => {
-      const password = document.getElementById('ogPassword').value;
-      if (password === 'BANANA') {
-        saveHiMode('og');
-        const secretUnlocked = unlockWithPopup('secret-identity', 'Secret Identity');
-        
-        // Change Hi to Welcome, OG user!
-        document.getElementById('hi').textContent = 'Welcome, OG user!';
-        updateRevertButton();
-        
-        // Close modal
-        document.getElementById('overlay').style.display = 'none';
-        document.getElementById('settingsModal').style.display = 'none';
-        
-        window.setTimeout(() => {
-          alert('🎉 OG Mode Activated! The text will stay as "Welcome, OG user!" every time you visit!');
-        }, secretUnlocked ? 2400 : 0);
-      } else if (password === 'UT<DR' || password === 'BRAINROT') {
-        saveHiMode(password === 'BRAINROT' ? 'brainrot' : 'deltarune');
-        if (isBrainrotMode) document.getElementById('hi').textContent = '67';
-        else applyDeltaruneMode();
-        updateRevertButton();
-        
-        // Close modal
-        document.getElementById('overlay').style.display = 'none';
-        document.getElementById('settingsModal').style.display = 'none';
-        
-        alert('✨ Code accepted!');
-      } else {
+      const input = document.getElementById('ogPassword');
+      const password = input.value;
+      input.value = '';
+      const mode = password === 'BANANA' ? 'og' : password === 'UT<DR' ? 'deltarune'
+        : password === 'BRAINROT' ? 'brainrot' : null;
+      if (!mode) {
         alert('❌ Wrong Password!');
+        return;
       }
-      document.getElementById('ogPassword').value = '';
+      hiOptions.activate(mode);
+      renderHi();
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('settingsModal').style.display = 'none';
+      if (mode === 'og') {
+        const secretUnlocked = unlockWithPopup('secret-identity', 'Secret Identity');
+        window.setTimeout(() => alert('🎉 OG Mode Activated!'), secretUnlocked ? 2400 : 0);
+      } else {
+        alert('✨ Code accepted!');
+      }
     };
 
     // Allow Enter key to submit password
@@ -582,12 +569,9 @@
 
     // Revert button - back to "Hi"
     document.getElementById('revertBtn').onclick = () => {
-      saveHiMode('normal');
+      hiOptions.activate('normal');
+      renderHi();
 
-      // Revert text to Hi
-      setHiNormal();
-      updateRevertButton();
-      
       // Close modal
       document.getElementById('overlay').style.display = 'none';
       document.getElementById('settingsModal').style.display = 'none';

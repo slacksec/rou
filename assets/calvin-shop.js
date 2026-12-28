@@ -1,0 +1,145 @@
+(() => {
+  const shop = document.getElementById('calvinShop');
+  const home = document.getElementById('shopHome');
+  const options = document.getElementById('shopOptions');
+  const title = document.getElementById('shopTitle');
+  const back = document.getElementById('shopBack');
+  let selected;
+  const list = document.getElementById('shopItems');
+  const descriptions = {
+    background: 'The backdrop for both pages.',
+    cursor: 'How your pointer looks.',
+    trails: 'What follows your pointer as it moves.',
+    banner: 'The text or picture on your home page button.',
+    effects: 'What happens when you click.',
+    shortcuts: 'Where your home page button takes you.',
+    'text-picture-effects': 'How your banner text or picture moves.'
+  };
+  const icons = {
+    background: 'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.1',
+    cursor: 'M5 3l15 11-7 1-4 6z',
+    trails: 'M3 17h.1 M7 13h.1 M11 10h.1 M16 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    banner: 'M4 7V4h16v3 M12 4v16 M8 20h8',
+    effects: 'M12 2q1 9 10 10-9 1-10 10Q11 13 2 12 11 11 12 2z',
+    shortcuts: 'M5 19 19 5 M6 5h13v13',
+    'text-picture-effects': 'M3 6h6 M2 11h5 M4 16h2 M9 19l6-14 6 14 M11 15h8'
+  };
+  function icon(category) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', icons[category]);
+    svg.append(path);
+    return svg;
+  }
+  const defaults = { background: 'Blank', banner: 'Hi', shortcuts: '...' };
+  const moaiNames = {
+    background: 'Moai Wallpaper', cursor: 'Moai Cursor', trails: 'Moai Trail',
+    banner: 'Moai', effects: 'Moai Thud', shortcuts: 'Moai',
+    'text-picture-effects': 'Moai Shake'
+  };
+  const rewards = {
+    cursor: { gaster: 'Gaster Blaster' },
+    banner: { knight: 'Roaring Knight', og: 'Welcome, OG user!', deltarune: 'Deltarune GIF', brainrot: '67' },
+    shortcuts: { brainrot: '67 video' }
+  };
+
+  function renderItems() {
+    const category = selected.dataset.category;
+    document.getElementById('shopDescription').textContent = descriptions[category];
+    const active = category === 'banner' ? hiOptions.banner()
+      : category === 'shortcuts' ? hiOptions.shortcut()
+      : category === 'cursor' ? shopCursor.current()
+      : moai.enabled(category) ? 'moai' : 'normal';
+    const entries = { normal: defaults[category] || 'Default', moai: moaiNames[category], ...rewards[category] };
+    list.replaceChildren();
+    for (const [id, name] of Object.entries(entries)) {
+      if (id === 'gaster' ? !shopCursor.unlocked() : !hiOptions.unlocked(id)) continue;
+      const row = document.createElement('div');
+      row.className = active === id ? 'shop-item equipped' : 'shop-item';
+      const sample = document.createElement('div');
+      sample.className = 'shop-sample';
+      sample.setAttribute('aria-hidden', 'true');
+      if (id === 'moai') {
+        sample.textContent = category === 'trails' ? '🗿 🗿 🗿' : '🗿';
+        if (category === 'background') {
+          moai.prepareWallpaper();
+          sample.textContent = '';
+          sample.classList.add('moai-pattern');
+        }
+        if (category === 'text-picture-effects') sample.classList.add('moai-shake');
+      } else if (id === 'gaster') {
+        const skull = document.createElement('img');
+        skull.src = 'assets/gaster-cursor.svg';
+        skull.alt = '';
+        sample.classList.add('gaster-preview');
+        sample.append(skull);
+      } else if (hiOptions.pictures[id]) {
+        const image = document.createElement('img');
+        image.src = hiOptions.pictures[id];
+        if (id === 'knight') sample.classList.add('knight-preview');
+        image.onerror = () => sample.replaceChildren(icon('background'));
+        sample.append(image);
+      } else if (category === 'banner') {
+        sample.textContent = name;
+      } else if (category === 'background') {
+        sample.classList.add('blank');
+      } else {
+        sample.append(icon(category));
+      }
+      const label = document.createElement('span');
+      label.textContent = name;
+      const button = document.createElement('button');
+      button.disabled = active === id;
+      button.textContent = button.disabled ? 'Equipped' : 'Equip';
+      button.setAttribute('aria-label', button.textContent + ' ' + name);
+      button.onclick = () => {
+        if (category === 'cursor') shopCursor.equip(id);
+        else if (category === 'banner') hiOptions.equipBanner(id);
+        else if (category === 'shortcuts') hiOptions.equipShortcut(id);
+        else moai.equip(category, id);
+        renderItems();
+        back.focus();
+      };
+      row.append(sample, label, button);
+      list.append(row);
+    }
+  }
+  function refreshItems() {
+    if (shop.open && !options.hidden) renderItems();
+  }
+  window.addEventListener('storage', refreshItems);
+  window.addEventListener('pageshow', refreshItems);
+
+  function showHome() {
+    home.hidden = false;
+    options.hidden = true;
+    title.textContent = 'Calvin’s Shop';
+    shop.scrollTop = 0;
+  }
+
+  document.getElementById('shopBtn').onclick = () => {
+    showHome();
+    shop.showModal();
+  };
+  shop.onclick = event => {
+    if (event.target === shop && !shop.matches(':hover')) shop.close();
+  };
+  back.onclick = () => {
+    showHome();
+    selected.focus();
+  };
+  home.querySelectorAll('[data-category]').forEach(button => {
+    button.prepend(icon(button.dataset.category));
+    button.onclick = () => {
+      selected = button;
+      home.hidden = true;
+      options.hidden = false;
+      title.textContent = button.textContent;
+      renderItems();
+      shop.scrollTop = 0;
+      back.focus();
+    };
+  });
+})();

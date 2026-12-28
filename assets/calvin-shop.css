@@ -1,0 +1,191 @@
+#shopBtn {
+  position: fixed;
+  top: 20px;
+  right: 88px;
+  z-index: 20;
+  padding: 10px 16px;
+  font-size: 18px;
+  cursor: pointer;
+}
+@media (max-width: 680px) {
+  body #playBtn {
+    max-width: calc(100vw - 190px);
+    padding: 8px;
+    font-size: 16px;
+  }
+}
+#calvinShop {
+  box-sizing: border-box;
+  width: min(400px, 92vw);
+  padding: 22px 18px;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 16px 55px #16251f26;
+  max-height: 92dvh;
+  background: white;
+  color: #222;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+#calvinShop::backdrop { background: #0006; }
+#calvinShop form button {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #444;
+  font-size: 26px;
+  cursor: pointer;
+}
+#shopTitle { margin: 0 34px; font-size: clamp(19px, 5vw, 24px); line-height: 28px; letter-spacing: -.035em; }
+#calvinShop p { margin: 0; color: #606060; }
+.shop-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.shop-categories button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  min-height: 46px;
+  border: 1px solid #dde2df;
+  border-radius: 10px;
+  background: #fafbf9;
+  color: #222;
+  font: 600 15px system-ui, sans-serif;
+  cursor: pointer;
+}
+.shop-categories button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#calvinShop button:enabled:hover { background: #edf3ef; }
+
+.shop-bench {
+  position: relative;
+  width: min(100%, 67dvh);
+  margin: 22px auto 52px;
+}
+.shop-bench::after {
+  content: "";
+  position: absolute;
+  top: 94%;
+  inset-inline: 0;
+  height: 12px;
+  background: #bd8350;
+  border-top: 22px solid #e5b680;
+  border-bottom: 3px solid #704329;
+  border-radius: 3px;
+}
+.shop-arms {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 92%;
+  height: auto;
+  margin: -8% auto 0;
+  filter: drop-shadow(0 2px 1px #49250740);
+}
+.shop-keeper {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 56%;
+  margin-left: 20.5%;
+  /* Pivot at the chin in the transparent PNG. */
+  transform-origin: 54% 99.4%;
+  animation: calvin-sway 1.5s ease-in-out infinite alternate;
+}
+@keyframes calvin-sway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-keeper { animation: none; }
+}
+
+#calvinShop svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  fill: none;
+  stroke: #386553;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#calvinShop button:focus-visible { outline: 2px solid #29775c; outline-offset: 2px; }
+#calvinShop form button, #shopBack { border-radius: 50%; }
+#shopBack {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  font-size: 24px;
+  color: #263c35;
+  background: transparent;
+  cursor: pointer;
+}
+#calvinShop #shopDescription {
+  margin: 12px auto 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #59645f;
+}
+#shopItems { display: grid; gap: 12px; }
+.shop-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 10px;
+  gap: 12px 8px;
+  border: 1px solid #dce1df;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.shop-item.equipped { border-color: #63a58d; background: #f6fcf9; }
+.shop-item span { text-align: left; padding-left: 4px; }
+.shop-sample {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  height: clamp(76px, 13vh, 112px);
+  border-radius: 8px;
+  background: #f1f4f2;
+  color: #1b2822;
+  font-size: clamp(20px, 6vw, 27px);
+  letter-spacing: -.03em;
+}
+.shop-sample.blank { background: white; border: 1px solid #e2ebe6; }
+.shop-sample.gaster-preview { background: #181818; }
+.shop-sample.knight-preview { height: auto; background: transparent; }
+.shop-sample.knight-preview img {
+  width: min(200px, 100%);
+  height: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 1px #19122299);
+}
+.shop-sample.gaster-preview img { width: 44px; height: 57px; }
+#calvinShop .shop-sample svg { width: 40px; height: 40px; stroke-width: 1.5; }
+.shop-sample img { width: 100%; height: clamp(76px, 13vh, 112px); object-fit: contain; }
+#shopItems button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+  color: white;
+  background: #235a45;
+}
+#calvinShop #shopItems button:enabled:hover { background: #173e30; }
+#shopItems button:disabled { cursor: default; color: #205a40; background: #def3e8; }
+#shopItems button:disabled::before { content: '✓ '; }
+@media (max-width: 370px) {
+  .shop-categories button { padding-inline: 6px; font-size: 13px; gap: 5px; }
+  #shopItems button { padding-inline: 8px; }
+}

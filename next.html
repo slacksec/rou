@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="assets/april.js" defer></script>
+  <link rel="stylesheet" href="assets/moai.css">
+  <script src="assets/moai.js" defer></script>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/calvin-shop.css">
+  <link rel="stylesheet" href="assets/shop-cursor.css">
+  <script src="assets/shop-cursor.js" defer></script>
   <title>Next</title>
   <link rel="stylesheet" href="assets/roaring-knight-icon.css">
   <style>
@@ -296,6 +303,33 @@
 <body>
   <button id="playBtn">▶ Rick Astley Video Tape</button>
   <button id="achievementsBtn" type="button" aria-label="Open achievements" title="Achievements">🏆</button>
+  <button id="shopBtn" type="button" aria-haspopup="dialog">Shop</button>
+  <dialog id="calvinShop" aria-labelledby="shopTitle">
+    <form method="dialog"><button aria-label="Close shop">×</button></form>
+    <h1 id="shopTitle">Calvin’s Shop</h1>
+    <div id="shopHome">
+      <div class="shop-bench">
+        <img class="shop-keeper" src="assets/calvin.png" alt="Calvin grinning">
+        <img class="shop-arms" src="assets/calvin-arms.png" alt="" width="2037" height="772">
+      </div>
+      <div class="shop-categories">
+        <button type="button" data-category="background">Background</button>
+        <button type="button" data-category="cursor">Cursor</button>
+        <button type="button" data-category="trails">Trails</button>
+        <button type="button" data-category="banner">Banner</button>
+        <button type="button" data-category="effects">Effects</button>
+        <button type="button" data-category="shortcuts">Shortcuts</button>
+        <button type="button" data-category="text-picture-effects">Text/Picture Effects</button>
+      </div>
+    </div>
+    <section id="shopOptions" hidden>
+      <button id="shopBack" type="button" aria-label="Back to shop" title="Back to shop">←</button>
+      <p id="shopDescription"></p>
+      <div id="shopItems"></div>
+    </section>
+  </dialog>
+  <script src="assets/hi-options.js"></script>
+  <script src="assets/calvin-shop.js" defer></script>
   <div id="playerContainer">
     <iframe id="player" allow="autoplay"></iframe>
   </div>
