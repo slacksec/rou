@@ -1,22 +1,16 @@
 const rouKeys = (() => {
   const key = 'rouKeyTenths';
-  // Local file previews have unlimited spending without changing the saved wallet.
-  const unlimited = location.protocol === 'file:';
   const rewards = { hi: 1, normal: 10, hard: 50, sans: 100, knight: 200 };
   const rates = { mana: 5000, coins: 1000 };
 
-  function savedBalance() {
+  function balance() {
     const n = Number(localStorage.getItem(key) ?? 0);
     if (!Number.isSafeInteger(n) || n < 0) throw new Error('Key balance unavailable.');
     return n;
   }
 
-  function balance() {
-    return unlimited ? Infinity : savedBalance();
-  }
-
   function credit(tenths) {
-    const next = savedBalance() + tenths;
+    const next = balance() + tenths;
     if (!Number.isSafeInteger(next)) throw new Error('Key balance unavailable.');
     localStorage.setItem(key, String(next));
   }
@@ -57,7 +51,7 @@ const rouKeys = (() => {
       const pending = milestones.filter(id => earned[id] && !paid.includes(id));
       if (!pending.length) return;
       const amount = pending.length * 500;
-      const before = savedBalance();
+      const before = balance();
       credit(amount);
       try {
         localStorage.setItem('rouPaidMilestones', JSON.stringify([...paid, ...pending]));
@@ -82,7 +76,6 @@ const rouKeys = (() => {
   }
 
   function exchange(source) {
-    if (unlimited) return false;
     const cost = rates[source];
     const { storageKey, raw, save, amount } = read(source);
     if (!cost || amount < cost) return false;
@@ -97,16 +90,12 @@ const rouKeys = (() => {
     }
     return true;
   }
-  const prices = Object.freeze({ steak: 100, johnPork: 50, porkRing: 30, fahhh: 30, holoPurple: 100, rainbow: 5 });
+  const prices = Object.freeze({ steak: 100, johnPork: 50, porkRing: 30, fahhh: 30, holoPurple: 100, rainbow: 5, corrupted: 40, watching: 10, tooEasy: 1000 });
   function buy(id) {
     const price = prices[id];
     if (!Number.isInteger(price)) return false;
     const owned = 'rouHiUnlocked.' + id;
     if (localStorage.getItem(owned) === 'true') return false;
-    if (unlimited) {
-      localStorage.setItem(owned, 'true');
-      return true;
-    }
     const before = balance();
     if (before < price * 10) return false;
     localStorage.setItem(key, String(before - price * 10));
@@ -118,5 +107,5 @@ const rouKeys = (() => {
     }
     return true;
   }
-  return { unlimited, balance, earn, rewardAchievements, rates, read, exchange, prices, buy };
+  return { balance, earn, rewardAchievements, rates, read, exchange, prices, buy };
 })();

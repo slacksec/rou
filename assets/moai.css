@@ -29,6 +29,29 @@ body > .kid-wall, .shop-sample.kid-wall {
 body:has(> .kid-wall) #hi {
   text-shadow: 0 0 5px white, 0 0 10px white;
 }
+html.knight-wall body {
+  background: #080f2a var(--knight-scene) center / cover no-repeat fixed !important;
+}
+html.knight-wall body:has(#shopBtn), .knight-wall-preview > div:first-child {
+  --knight-scene: url('knight-hall.png');
+}
+html.knight-wall body:has(#hi), .knight-wall-preview > div:last-child {
+  --knight-scene: url('knight-city.png');
+}
+html.knight-wall #hi { color: #101532; text-shadow: 0 0 6px white, 0 0 12px white; }
+.shop-sample.knight-wall-preview {
+  grid-template-columns: 1fr 1fr;
+  place-items: stretch;
+  overflow: hidden;
+}
+.knight-wall-preview > div {
+  display: grid;
+  align-items: end;
+  padding: 8px;
+  background: linear-gradient(transparent 55%, #040a23cf), var(--knight-scene) center / cover;
+  color: white;
+  font: 700 14px system-ui;
+}
 .shop-sample.moai-pattern { background-size: auto, 600px 600px; }
 html.moai-cursor, html.moai-cursor body, html.moai-cursor body * {
   cursor: url('moai.svg') 18 3, auto !important;
@@ -67,9 +90,9 @@ html.moai-cursor, html.moai-cursor body, html.moai-cursor body * {
   .moai-motion #hi, .shop-sample.moai-shake { animation: stone-shake 2s infinite; }
 }
 @keyframes stone-shake {
-  0%, 72%, 100% { transform: none; }
-  78%, 90% { transform: translateX(-4px) rotate(-3deg); }
-  84%, 96% { transform: translateX(4px) rotate(3deg); }
+  0%, 72%, 100% { translate: none; rotate: none; }
+  78%, 90% { translate: -4px; rotate: -3deg; }
+  84%, 96% { translate: 4px; rotate: 3deg; }
 }
 
 .holo-core {
@@ -223,3 +246,65 @@ html.moai-cursor, html.moai-cursor body, html.moai-cursor body * {
   max-width: 100%;
   z-index: auto;
 }
+
+.corrupted-motion #hi, .corrupted-preview {
+  position: relative;
+  filter: drop-shadow(-2px 0 #00ddeb) drop-shadow(2px 0 #ff247d);
+}
+.corrupted-motion #hi::after, .corrupted-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, #130e2944 3px 4px);
+}
+.signal-source, .signal-strip {
+  display: block;
+  text-decoration: inherit;
+}
+.signal-strip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  visibility: hidden;
+  filter: saturate(1.8) hue-rotate(28deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corrupted-motion #hi, .corrupted-preview {
+    animation: corrupted-signal 2.8s steps(1) infinite;
+  }
+  .moai-motion.corrupted-motion #hi {
+    animation: stone-shake 2s infinite, corrupted-signal 2.8s steps(1) infinite;
+  }
+}
+@keyframes corrupted-signal {
+  0%, 19%, 72%, 84%, 100% { transform: none; }
+  13%, 79% {
+    transform: translateX(-4px) skewX(-9deg);
+    filter: drop-shadow(-5px 1px #00ddeb) drop-shadow(5px -1px #ff247d) hue-rotate(45deg);
+  }
+  16%, 67% { transform: translate(3px, 1px) skewX(6deg); }
+  69%, 81% {
+    transform: translateX(-2px) skewX(3deg);
+    filter: drop-shadow(4px 0 #00ddeb) drop-shadow(-3px 0 #ff247d) saturate(1.8);
+  }
+}
+
+/* Keep the complete pixel art visible, extending its colors into the margins. */
+html.hall-wall body { isolation: isolate; }
+html.hall-wall body::before, html.hall-wall body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hall-art) center / contain no-repeat;
+  z-index: -1;
+}
+html.hall-wall body::before {
+  z-index: -2;
+  background-size: cover;
+  filter: blur(20px) brightness(.62);
+}
+html.hall-wall body::after { image-rendering: pixelated; }
+html.hall-wall #hi { color: #111; text-shadow: 0 0 3px white, 0 0 8px white; }

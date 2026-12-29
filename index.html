@@ -273,6 +273,8 @@
   <link rel="stylesheet" href="assets/laser-banners.css">
   <script src="assets/laser-steak.js" defer></script>
   <script src="admin-abuse.js?v=music-save-1" defer></script>
+  <link rel="stylesheet" href="assets/calvin-apple.css">
+  <script src="assets/calvin-apple.js" defer></script>
 </head>
 <body>
   <div id="tree" class="off-season">🎄</div>
@@ -332,7 +334,7 @@
   </div>
 
   <footer style="position: fixed; bottom: 10px; width: 100%; text-align: center; font-size: 1rem;">
-    Made with ❤️ by Calvin © 2025
+    Made with <button type="button" class="calvin-heart" aria-label="Love">❤️</button> by Calvin © 2025
   </footer>
 
   <script>
@@ -433,8 +435,9 @@
         image.className = banner + '-banner';
         hi.replaceChildren(image);
       } else {
-        hi.textContent = { brainrot: '67', og: 'Welcome, OG user!', moai: '🗿' }[banner] || 'Hi';
+        hi.textContent = { ...hiOptions.textBanners, brainrot: '67', og: 'Welcome, OG user!', moai: '🗿' }[banner] || 'Hi';
       }
+      document.dispatchEvent(new Event('rou-banner-rendered'));
       const normal = banner === 'normal' && hiOptions.shortcut() === 'normal';
       document.getElementById('revertBtn').style.display = normal ? 'none' : 'block';
     }
@@ -442,7 +445,7 @@
     renderHi();
     window.addEventListener('pageshow', event => { if (event.persisted) renderHi(); });
     window.addEventListener('storage', event => {
-      if (['ogMode', 'brainrotMode', 'deltaruneMode', 'knightMode', 'moaiMode', 'johnPorkMode', 'steakMode', 'levyMode', 'mittensMode', 'rouHiUnlocked.steak', 'rouAchievements', 'rouHiShortcut', null].includes(event.key)) renderHi();
+      if (['ogMode', 'brainrotMode', 'deltaruneMode', 'knightMode', 'moaiMode', 'johnPorkMode', 'watchingMode', 'tooEasyMode', 'steakMode', 'levyMode', 'mittensMode', 'rouHiUnlocked.steak', 'rouAchievements', 'rouHiShortcut', null].includes(event.key)) renderHi();
     });
 
     // Original rickroll function, now delayed long enough to celebrate the unlock.

@@ -6,26 +6,34 @@ const moai = (() => {
   const asset = name => new URL(name, new URL(script.getAttribute('src'), location.href)).href;
   const key = category => 'rouMoai.' + category;
   const enabled = category => hiOptions.unlocked('moai') && localStorage.getItem(key(category)) === 'true';
-  let trail = 'normal';
+  let trails = [], effects = [];
   const rainbowPoints = [];
   let rainbowCanvas;
-  function currentTrail() {
-    const id = localStorage.getItem('rouTrail');
-    if ((id === 'rainbow' || id === 'ash') && hiOptions.unlocked(id)) return id;
-    return enabled('trails') ? 'moai' : 'normal';
-  }
   const boomSource = asset('bithuh-vine-boom-392646.mp3');
   const sounds = { moai: boomSource, porkRing: asset('john-pork.mp3'), fahhh: asset('fahhh.mp3') };
-  const isEffect = id => id === 'holoPurple' || Object.hasOwn(sounds, id);
-  let clickSound;
-  let effect = 'normal';
-  function currentEffect() {
-    const id = localStorage.getItem('rouClickEffect');
-    if (isEffect(id) && hiOptions.unlocked(id)) return id;
-    return enabled('effects') ? 'moai' : 'normal';
+  const clickSounds = new Map();
+  const categories = {
+    trails: ['rainbow', 'ash', 'moai'],
+    effects: [...Object.keys(sounds), 'holoPurple'],
+    'text-picture-effects': ['corrupted', 'moai']
+  };
+  const legacyKeys = { trails: 'rouTrail', effects: 'rouClickEffect', 'text-picture-effects': 'rouBannerMotion' };
+  function selection(category) {
+    if (!Object.hasOwn(categories, category)) return null;
+    const raw = localStorage.getItem('rouStack.' + category);
+    let ids;
+    if (raw === null) {
+      ids = [localStorage.getItem(legacyKeys[category])];
+      if (enabled(category)) ids.push('moai');
+    } else {
+      try { ids = JSON.parse(raw); } catch { ids = []; }
+    }
+    return categories[category].filter(id => Array.isArray(ids) && ids.includes(id) && hiOptions.unlocked(id));
   }
+  const isWallpaper = id => id === 'brainrot' || id === 'knight' || Object.hasOwn(hiOptions.hallArt, id);
   function currentBackground() {
-    if (localStorage.getItem('rouBackground') === 'brainrot' && hiOptions.unlocked('brainrot')) return 'brainrot';
+    const id = localStorage.getItem('rouBackground');
+    if (isWallpaper(id) && hiOptions.unlocked(id)) return id;
     return enabled('background') ? 'moai' : 'normal';
   }
   function scatterKids(layer, preview = false) {
@@ -131,46 +139,108 @@ const moai = (() => {
       else wallpaperStarted = false;
     });
   }
+  // Keep the original in the layout and move only the two missing strips.
+  const glitches = new WeakMap();
+  function glitchBanner(host, enabled = true) {
+    if (!host) return;
+    glitches.get(host)?.();
+    if (!enabled || reduced.matches) return;
+    const source = document.createElement('span');
+    source.className = 'signal-source';
+    source.append(...host.childNodes);
+    host.append(source);
+    const strips = [0, 1].map(() => {
+      const copy = source.cloneNode(true);
+      copy.className = 'signal-strip';
+      copy.setAttribute('aria-hidden', 'true');
+      host.append(copy);
+      return copy;
+    });
+    let timer;
+    function stop() {
+      clearTimeout(timer);
+      glitches.delete(host);
+      strips.forEach(strip => strip.remove());
+      if (source.parentNode === host) source.replaceWith(...source.childNodes);
+    }
+    function pulse() {
+      if (!host.isConnected || source.parentNode !== host) return stop();
+      if (reduced.matches || !host.getClientRects().length || Math.random() < .23) {
+        source.style.maskImage = '';
+        strips.forEach(strip => strip.style.visibility = 'hidden');
+        timer = setTimeout(pulse, 260 + Math.random() * 480);
+        return;
+      }
+      const cuts = [];
+      const direction = Math.random() < .5 ? -1 : 1;
+      strips.forEach((strip, i) => {
+        const top = 5 + 45 * i + Math.floor(Math.random() * 29);
+        const bottom = top + 5 + Math.floor(Math.random() * 11);
+        cuts.push('black ' + top + '%, transparent ' + top + '% ' + bottom + '%, black ' + bottom + '%');
+        strip.style.visibility = 'visible';
+        strip.style.clipPath = 'inset(' + top + '% 0 ' + (100 - bottom) + '% 0)';
+        const shift = (i ? -direction : direction) * (4 + Math.random() * 13);
+        strip.style.transform = 'translateX(' + shift + 'px)';
+      });
+      source.style.maskImage = 'linear-gradient(to bottom, ' + cuts.join(', ') + ')';
+      timer = setTimeout(pulse, 75 + Math.random() * 105);
+    }
+    glitches.set(host, stop);
+    timer = setTimeout(pulse, 0);
+  }
+
   function apply() {
     const background = homeOrShop ? currentBackground() : 'normal';
     showKidWall(background === 'brainrot');
+    if (homeOrShop) {
+      const art = hiOptions.hallArt[background];
+      root.classList.toggle('hall-wall', Boolean(art));
+      if (art) root.style.setProperty('--hall-art', 'url("' + new URL(art.src, location.href).href + '")');
+      else root.style.removeProperty('--hall-art');
+    }
     const wallpaper = background === 'moai';
     if (wallpaper) prepareWallpaper();
     root.classList.toggle('moai-wall', wallpaper);
-    root.classList.toggle('moai-motion', homeOrShop && enabled('text-picture-effects'));
-    applyPointerOptions(currentTrail(), currentEffect());
+    root.classList.toggle('knight-wall', background === 'knight');
+    const motion = homeOrShop ? selection('text-picture-effects') : [];
+    root.classList.toggle('moai-motion', motion.includes('moai'));
+    root.classList.toggle('corrupted-motion', motion.includes('corrupted'));
+    if (homeOrShop) glitchBanner(document.getElementById('hi'), motion.includes('corrupted'));
+    applyPointerOptions(selection('trails'), selection('effects'));
   }
-  function applyPointerOptions(nextTrail, next) {
-    if (!['normal', 'rainbow', 'ash', 'moai'].includes(nextTrail)) nextTrail = 'normal';
-    if (typeof next !== 'string' || !isEffect(next)) next = 'normal';
-    if (trail !== nextTrail) rainbowPoints.length = 0;
-    trail = nextTrail;
-    if (effect !== next) {
-      clickSound?.pause();
-      clickSound = null;
-      effect = next;
+  function applyPointerOptions(nextTrails, nextEffects) {
+    const selected = (category, ids) => categories[category].filter(id =>
+      Array.isArray(ids) ? ids.includes(id) : ids === id);
+    const selectedTrails = selected('trails', nextTrails);
+    if (selectedTrails.join() !== trails.join()) {
+      rainbowPoints.length = 0;
+      ashPoint = patch = lastPointer = null;
+    }
+    trails = selectedTrails;
+    effects = selected('effects', nextEffects);
+    for (const [id, sound] of clickSounds) {
+      if (effects.includes(id)) continue;
+      sound.pause();
+      clickSounds.delete(id);
     }
   }
   function equip(category, id, event) {
-    if (category === 'background') {
-      if (!hiOptions.unlocked(id)) return;
-      if (id === 'brainrot') localStorage.setItem('rouBackground', id);
+    if (!hiOptions.unlocked(id)) return;
+    const items = selection(category);
+    if (items) {
+      if (id !== 'normal' && !categories[category].includes(id)) return;
+      const adding = id !== 'normal' && !items.includes(id);
+      const next = id === 'normal' ? [] : adding ? [...items, id] : items.filter(item => item !== id);
+      localStorage.setItem('rouStack.' + category, JSON.stringify(next));
+      apply();
+      if (adding && category === 'effects') playEffect(id, event);
+    } else if (category === 'background') {
+      if (isWallpaper(id)) localStorage.setItem('rouBackground', id);
       else localStorage.removeItem('rouBackground');
+      if (id === 'moai') localStorage.setItem(key(category), 'true');
+      else localStorage.removeItem(key(category));
+      apply();
     }
-    if (category === 'trails') {
-      if (!hiOptions.unlocked(id)) return;
-      if (id === 'rainbow' || id === 'ash') localStorage.setItem('rouTrail', id);
-      else localStorage.removeItem('rouTrail');
-    }
-    if (category === 'effects') {
-      if (!hiOptions.unlocked(id)) return;
-      if (id !== 'moai' && isEffect(id)) localStorage.setItem('rouClickEffect', id);
-      else localStorage.removeItem('rouClickEffect');
-    }
-    if (id === 'moai' && hiOptions.unlocked(id)) localStorage.setItem(key(category), 'true');
-    else localStorage.removeItem(key(category));
-    apply();
-    if (category === 'effects') playEffect(event);
   }
 
   // Reuse a few irregular, grainy soot brushes instead of drawing solid circles.
@@ -557,15 +627,18 @@ const moai = (() => {
     }
   }
 
-  function playEffect(event) {
+  function playEffect(effect, event) {
     if (effect === 'holoPurple') return launchPurple(event);
     if (!sounds[effect]) return;
-    clickSound ??= new Audio(sounds[effect]);
-    clickSound.volume = 0.45;
+    if (!clickSounds.has(effect)) clickSounds.set(effect, new Audio(sounds[effect]));
+    const clickSound = clickSounds.get(effect);
+    clickSound.volume = .45 / Math.sqrt(effects.filter(id => sounds[id]).length);
     clickSound.currentTime = 0;
     clickSound.play().catch(() => {});
   }
-  document.addEventListener('click', playEffect, true);
+  document.addEventListener('click', event => {
+    if (!event.target.closest?.('.calvin-heart, .apple-stage')) effects.forEach(id => playEffect(id, event));
+  }, true);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rainbowLife = 220;
   const colors = ['#ff385c', '#ff922e', '#ffe940', '#37e987', '#28cbff', '#5854ff', '#c543ff'];
@@ -660,12 +733,37 @@ const moai = (() => {
     ashPoint = { x, y, time, id: event.pointerId };
   }
 
+  // Smooth the perpendicular offset and keep the lanes stable on direction reversals.
+  let lastPointer;
+  function trailNormal(event) {
+    const { clientX: x, clientY: y, timeStamp: time, pointerId: id } = event;
+    const prev = lastPointer;
+    if (!prev || time - prev.time > 100 || id !== prev.id) {
+      return lastPointer = { x, y, time, id, nx: 0, ny: 1 };
+    }
+    const dx = x - prev.x, dy = y - prev.y;
+    const distance = Math.hypot(dx, dy);
+    if (!distance) return prev;
+    const sign = dx * prev.ny - dy * prev.nx < 0 ? -1 : 1;
+    const weight = Math.min(1, distance / 15);
+    const nx = prev.nx * (1 - weight) - sign * dy / distance * weight;
+    const ny = prev.ny * (1 - weight) + sign * dx / distance * weight;
+    const length = Math.hypot(nx, ny);
+    return lastPointer = { x, y, time, id, nx: nx / length, ny: ny / length };
+  }
+
   let last = -Infinity;
   document.addEventListener('pointermove', event => {
-    if (trail === 'normal' || reduced.matches) return;
-    if (trail === 'ash') return drawAsh(event);
-    if (trail === 'rainbow') {
-      const point = { x: event.clientX, y: event.clientY, time: performance.now(), id: event.pointerId };
+    if (!trails.length || reduced.matches) return;
+    const ash = trails.includes('ash'), rainbow = trails.includes('rainbow');
+    const { nx, ny } = trails.length > 1 ? trailNormal(event) : { nx: 0, ny: 0 };
+    const gap = ash && rainbow ? 13 : 0;
+    if (ash) drawAsh({
+      clientX: event.clientX + nx * gap, clientY: event.clientY + ny * gap,
+      timeStamp: event.timeStamp, pointerId: event.pointerId
+    });
+    if (rainbow) {
+      const point = { x: event.clientX - nx * gap, y: event.clientY - ny * gap, time: performance.now(), id: event.pointerId };
       const from = rainbowPoints.at(-1);
       if (from && (point.id !== from.id || point.time - from.time > 100)) rainbowPoints.length = 0;
       rainbowPoints.push(point);
@@ -680,19 +778,31 @@ const moai = (() => {
         document.body.append(rainbowCanvas);
         requestAnimationFrame(drawRainbow);
       }
-      return;
     }
-    if (event.timeStamp - last < 48) return;
+    if (!trails.includes('moai') || event.timeStamp - last < 48) return;
     last = event.timeStamp;
     const mark = document.createElement('span');
     mark.className = 'moai-trail';
     mark.textContent = '🗿';
     mark.setAttribute('aria-hidden', 'true');
-    mark.style.left = event.clientX + 'px';
-    mark.style.top = event.clientY + 'px';
+    if (trails.length > 1) {
+      const offset = gap ? -36 : 30;
+      mark.style.translate = '-50% -50%';
+      mark.style.left = event.clientX + nx * offset + 'px';
+      mark.style.top = event.clientY + ny * offset + 'px';
+    } else {
+      mark.style.left = event.clientX + 'px';
+      mark.style.top = event.clientY + 'px';
+    }
     document.body.append(mark);
     setTimeout(() => mark.remove(), 500);
   });
+  if (homeOrShop) {
+    document.addEventListener('rou-banner-rendered', () => {
+      glitchBanner(document.getElementById('hi'), selection('text-picture-effects').includes('corrupted'));
+    });
+    reduced.addEventListener('change', apply);
+  }
   if (!embedded) {
     window.addEventListener('pageshow', event => {
       apply();
@@ -701,6 +811,6 @@ const moai = (() => {
     window.addEventListener('storage', apply);
     apply();
   }
-  return { applyPointerOptions, enabled, currentEffect, currentTrail, currentBackground, scatterKids,
+  return { glitchBanner, applyPointerOptions, selection, currentBackground, scatterKids,
     ashPreview: () => ashTile(true), equip, prepareWallpaper, boomSource };
 })();

@@ -43,22 +43,26 @@ const shopCursor = (() => {
   window.addEventListener('blur', stopShot);
   window.addEventListener('pagehide', stopShot);
   document.addEventListener('pointerleave', stopShot);
-  function unlocked() {
+  function unlocked(id = 'gaster') {
+    const achievement = { gaster: 'sans-normal', reimu: 'bad-apple' }[id];
+    if (!achievement) return false;
     try {
-      return Boolean(JSON.parse(localStorage.getItem('rouAchievements'))?.['sans-normal']);
+      return Boolean(JSON.parse(localStorage.getItem('rouAchievements'))?.[achievement]);
     } catch {
       return false;
     }
   }
   function current() {
     if (localStorage.getItem(key) === 'moai' && hiOptions.unlocked('moai')) return 'moai';
-    return unlocked() && localStorage.getItem(key) === 'gaster' ? 'gaster' : 'normal';
+    const id = localStorage.getItem(key);
+    return unlocked(id) ? id : 'normal';
   }
   function apply() {
     applyCursor(current());
   }
   function applyCursor(cursor) {
     root.classList.toggle('moai-cursor', cursor === 'moai');
+    root.classList.toggle('reimu-cursor', cursor === 'reimu');
     const enabled = cursor === 'gaster';
     root.classList.toggle('gaster-cursor', enabled);
     if (!enabled) stopShot();
@@ -73,7 +77,7 @@ const shopCursor = (() => {
   function equip(id) {
     if (id === 'normal') localStorage.removeItem(key);
     else if (id === 'moai' && hiOptions.unlocked(id)) localStorage.setItem(key, id);
-    else if (id === 'gaster' && unlocked()) localStorage.setItem(key, id);
+    else if (unlocked(id)) localStorage.setItem(key, id);
     apply();
   }
   if (!script.hasAttribute('data-frame')) {

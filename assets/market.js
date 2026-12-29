@@ -22,7 +22,7 @@
       try {
         const amount = rouKeys.read(source).amount;
         value.textContent = format(amount);
-        button.disabled = rouKeys.unlimited || !ready || amount < rate;
+        button.disabled = !ready || amount < rate;
       } catch {
         value.textContent = 'Unavailable';
         button.disabled = true;
@@ -31,9 +31,7 @@
   }
 
   document.getElementById('marketBtn').onclick = () => {
-    status.textContent = rouKeys.unlimited
-      ? 'Unlimited keys are active. Your mana and coins are unchanged.'
-      : 'Each exchange spends the amount shown.';
+    status.textContent = 'Each exchange spends the amount shown.';
     render();
     market.showModal();
   };

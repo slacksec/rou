@@ -223,7 +223,9 @@
   </main>
   <script src="achievements.js"></script>
   <script>
-    ROUAchievements.unlock('hall-of-famer', 'Hall of Famer');
+    if (ROUAchievements.unlock('hall-of-famer', 'Hall of Famer')) {
+      ROUAchievements.show('3 backgrounds unlocked in Calvin’s Shop');
+    }
   </script>
 </body>
 </html>

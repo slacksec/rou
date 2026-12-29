@@ -181,6 +181,7 @@
 .shop-sample.gaster-preview img { width: 44px; height: 57px; }
 #calvinShop .shop-sample svg { width: 40px; height: 40px; stroke-width: 1.5; }
 .shop-sample img { width: 100%; height: clamp(76px, 13vh, 112px); object-fit: contain; }
+.shop-sample.reimu-preview, .shop-sample.reimu-preview img { height: clamp(112px, 20vh, 168px); }
 #shopItems button {
   border: 0;
   border-radius: 8px;

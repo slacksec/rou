@@ -1,4 +1,9 @@
 @media (any-pointer: fine) {
+  html.reimu-cursor, html.reimu-cursor body, html.reimu-cursor body * {
+    cursor: url("reimu-cursor.png") 10 4, auto !important;
+    cursor: -webkit-image-set(url("reimu-cursor.png") 1x, url("reimu-cursor@2x.png") 2x) 10 4, auto !important;
+    cursor: image-set(url("reimu-cursor.png") 1x, url("reimu-cursor@2x.png") 2x) 10 4, auto !important;
+  }
   html.gaster-cursor, html.gaster-cursor body, html.gaster-cursor body * {
     cursor: url("gaster-cursor.svg") 22 1, auto !important;
   }

@@ -1,0 +1,63 @@
+footer .calvin-heart {
+  appearance: none;
+  display: inline-block;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  padding: .3em;
+  margin: -.3em;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  vertical-align: baseline;
+}
+.calvin-heart:active { transform: scale(.86); }
+.calvin-heart[data-state="fresh"] { animation: apple-age 10s linear forwards; }
+@keyframes apple-age {
+  0%, 48% { filter: none; }
+  95%, 100% { filter: sepia(.85) brightness(.55); }
+}
+.calvin-heart[data-state="rotten"] {
+  position: relative;
+  filter: sepia(.9) saturate(.9) brightness(.6);
+  transform: rotate(19deg);
+}
+.calvin-heart[data-state="rotten"]::after {
+  content: '';
+  position: absolute;
+  width: .47em;
+  height: .5em;
+  border-radius: 50%;
+  background: #251609;
+  left: 47%;
+  top: 43%;
+  box-shadow: -.32em .14em 0 -.11em #160e00, -.25em -.2em 0 -.15em #382311;
+}
+dialog.apple-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: black;
+  overflow: hidden;
+  color: white;
+}
+.apple-stage::backdrop { background: #000; }
+.apple-stage canvas, .apple-stage video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.apple-stage video { opacity: 0; }
+.apple-stage output { position: absolute; left: 10%; right: 10%; top: 45%; text-align: center; color: white; background: #000; }

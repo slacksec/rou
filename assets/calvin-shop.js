@@ -40,12 +40,16 @@
     'text-picture-effects': 'Moai Shake'
   };
   const rewards = {
-    background: { brainrot: '67 Kid' },
+    'text-picture-effects': { corrupted: 'Corrupted' },
+    background: {
+      brainrot: '67 Kid', knight: 'Roaring Knight',
+      ...Object.fromEntries(Object.entries(hiOptions.hallArt).map(([id, art]) => [id, art.name]))
+    },
     trails: { rainbow: 'Rainbow Trail', ash: 'Ash Trail' },
-    cursor: { gaster: 'Gaster Blaster' },
+    cursor: { gaster: 'Gaster Blaster', reimu: 'Bad Apple · Reimu Hakurei' },
     effects: { porkRing: 'John Pork Is Calling', fahhh: 'Fahhh', holoPurple: 'Holo Purple' },
-    banner: { ...hiOptions.lasers, johnPork: 'John Pork', knight: 'Roaring Knight', og: 'Welcome, OG user!', deltarune: 'Deltarune GIF', brainrot: '67' },
-    shortcuts: { brainrot: '67 video' }
+    banner: { ...hiOptions.lasers, ...hiOptions.textBanners, johnPork: 'John Pork', knight: 'Roaring Knight', og: 'Welcome, OG user!', deltarune: 'Deltarune GIF', brainrot: '67' },
+    shortcuts: { brainrot: 'Huss Huss Huss' }
   };
 
   function renderItems() {
@@ -59,7 +63,7 @@
     }
     description.textContent = descriptions[category];
     let available = null;
-    if (category === 'banner' || category === 'effects' || category === 'trails') {
+    if (['banner', 'effects', 'trails', 'text-picture-effects'].includes(category)) {
       try {
         available = rouKeys.balance() / 10;
         const balance = document.createElement('span');
@@ -73,25 +77,31 @@
         description.textContent += ' • Key balance unavailable';
       }
     }
+    const stack = moai.selection(category);
+    if (stack) description.append(' Equip multiple items or choose Default to clear them.');
     const active = category === 'banner' ? hiOptions.banner()
       : category === 'background' ? moai.currentBackground()
       : category === 'shortcuts' ? hiOptions.shortcut()
-      : category === 'cursor' ? shopCursor.current()
-      : category === 'effects' ? moai.currentEffect()
-      : category === 'trails' ? moai.currentTrail()
-      : moai.enabled(category) ? 'moai' : 'normal';
+      : category === 'cursor' ? shopCursor.current() : null;
     const entries = { normal: defaults[category] || 'Default', moai: moaiNames[category], ...rewards[category] };
     for (const [id, name] of Object.entries(entries)) {
-      const owned = id === 'gaster' ? shopCursor.unlocked() : hiOptions.unlocked(id);
+      const owned = category === 'cursor' && id !== 'moai' && id !== 'normal' ? shopCursor.unlocked(id) : hiOptions.unlocked(id);
       const price = rouKeys.prices[id];
       const forSale = price !== undefined && !owned;
       if (!owned && !forSale) continue;
       const row = document.createElement('div');
-      row.className = active === id ? 'shop-item equipped' : 'shop-item';
+      const equipped = stack ? (id === 'normal' ? !stack.length : stack.includes(id)) : active === id;
+      row.className = equipped ? 'shop-item equipped' : 'shop-item';
       const sample = document.createElement('div');
       sample.className = 'shop-sample';
       sample.setAttribute('aria-hidden', 'true');
-      if (id === 'moai') {
+      if (id === 'corrupted') {
+        const preview = document.createElement('strong');
+        preview.className = 'corrupted-preview';
+        preview.textContent = 'Hi';
+        sample.append(preview);
+        moai.glitchBanner(preview);
+      } else if (id === 'moai') {
         sample.textContent = category === 'trails' ? '🗿 🗿 🗿' : '🗿';
         if (category === 'background') {
           moai.prepareWallpaper();
@@ -99,6 +109,19 @@
           sample.classList.add('moai-pattern');
         }
         if (category === 'text-picture-effects') sample.classList.add('moai-shake');
+      } else if (Object.hasOwn(hiOptions.hallArt, id)) {
+        const picture = new Image();
+        picture.src = hiOptions.hallArt[id].src;
+        picture.alt = '';
+        picture.style.imageRendering = 'pixelated';
+        sample.append(picture);
+      } else if (category === 'background' && id === 'knight') {
+        sample.classList.add('knight-wall-preview');
+        for (const page of ['Next', 'Home']) {
+          const panel = document.createElement('div');
+          panel.textContent = page;
+          sample.append(panel);
+        }
       } else if (category === 'background' && id === 'brainrot') {
         sample.classList.add('kid-wall');
         moai.scatterKids(sample, true);
@@ -115,6 +138,12 @@
           orb.append(document.createElement('i'));
           sample.append(orb);
         }
+      } else if (id === 'reimu') {
+        sample.classList.add('reimu-preview');
+        const plush = new Image();
+        plush.src = 'assets/reimu-preview.png';
+        plush.alt = '';
+        sample.append(plush);
       } else if (id === 'gaster') {
         const skull = document.createElement('img');
         skull.src = 'assets/gaster-cursor.svg';
@@ -138,8 +167,8 @@
       const label = document.createElement('span');
       label.textContent = name;
       const button = document.createElement('button');
-      button.disabled = active === id;
-      button.textContent = button.disabled ? 'Equipped' : 'Equip';
+      button.disabled = equipped && (!stack || id === 'normal');
+      button.textContent = button.disabled ? 'Equipped' : equipped ? 'Unequip' : 'Equip';
       if (forSale) {
         button.textContent = 'Buy for ' + price + ' keys';
         button.disabled = available === null || available < price;

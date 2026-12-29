@@ -61,7 +61,7 @@
       if (event.source !== knightGame.contentWindow || event.origin !== 'null' || event.data !== 'rou:roaring-knight-win') return;
       rouKeys.earn('knight');
       if (ROUAchievements.unlock('roaring-knight-win', '...', 'assets/roaring-knight.png', 'knightHead')) {
-        ROUAchievements.show('Roaring Knight banner unlocked in the shop', 'assets/roaring-knight.png', 'knightHead');
+        ROUAchievements.show('Roaring Knight banner and background unlocked in the shop', 'assets/roaring-knight.png', 'knightHead');
       }
     });
   </script>

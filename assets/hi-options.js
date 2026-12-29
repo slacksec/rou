@@ -2,7 +2,13 @@
 const hiOptions = (() => {
   const passwordModes = ['brainrot', 'deltarune', 'og'];
   const lasers = { steak: 'Charlie the Steak', levy: 'Levy', mittens: 'Mittens' };
-  const modes = [...passwordModes, 'knight', 'moai', 'johnPork', ...Object.keys(lasers)];
+  const textBanners = { watching: "I'm always watching", tooEasy: 'rou.io is too easy' };
+  const modes = [...passwordModes, 'knight', 'moai', 'johnPork', ...Object.keys(textBanners), ...Object.keys(lasers)];
+  const hallArt = {
+    evanTree: { name: 'Eaglercraft · Evan', src: 'assets/hall-of-fame/evans-art-1.png' },
+    evanVote: { name: 'Who Is the Impostor? · Evan', src: 'assets/hall-of-fame/evans-art-2.png' },
+    hugoDesert: { name: 'Desert with a Jerboa · Hugo', src: 'assets/hall-of-fame/Hugos-art-1.png' }
+  };
   const pictures = {
     deltarune: 'https://media.tenor.com/pDlPbgvTF8cAAAAM/deltarune-delta-rune.gif',
     knight: 'assets/knight-banner.gif',
@@ -21,7 +27,7 @@ const hiOptions = (() => {
     return id === 'brainrot' || (id === 'moai' && unlocked(id)) ? id : 'normal';
   };
   function unlocked(id) {
-    const achievement = { ash: 'ashes-to-ashes', knight: 'roaring-knight-win', levy: 'four-eyes', mittens: 'four-eyes' }[id];
+    const achievement = Object.hasOwn(hallArt, id) ? 'hall-of-famer' : { ash: 'ashes-to-ashes', knight: 'roaring-knight-win', levy: 'four-eyes', mittens: 'four-eyes' }[id];
     if (!achievement) return id === 'normal' || localStorage.getItem(unlockKey(id)) === 'true';
     try {
       return Boolean(JSON.parse(localStorage.getItem('rouAchievements'))?.[achievement]);
@@ -55,5 +61,5 @@ const hiOptions = (() => {
     equipBanner(id);
     equipShortcut(id === 'brainrot' ? id : 'normal');
   }
-  return { pictures, lasers, banner, shortcut, unlocked, equipBanner, equipShortcut, activate };
+  return { hallArt, textBanners, pictures, lasers, banner, shortcut, unlocked, equipBanner, equipShortcut, activate };
 })();

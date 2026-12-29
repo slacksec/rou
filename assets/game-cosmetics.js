@@ -6,8 +6,8 @@
       game.contentWindow.postMessage({
         type: 'rou-cosmetics',
         cursor: shopCursor.current(),
-        trail: moai.currentTrail(),
-        effect: moai.currentEffect()
+        trail: moai.selection('trails'),
+        effect: moai.selection('effects')
       }, '*');
     }
     game.addEventListener('load', send);
