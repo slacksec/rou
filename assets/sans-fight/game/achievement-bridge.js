@@ -20,6 +20,7 @@
           // Win1 follows the final attack, when Sans concedes victory.
           normalRun = false;
           try {
+            window.parent.rouKeys?.earn('sans');
             const achievements = window.parent.ROUAchievements;
             const firstWin = achievements?.unlock(
               'sans-normal',

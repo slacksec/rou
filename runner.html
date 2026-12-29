@@ -200,6 +200,11 @@
     }
   </style>
   <script src="admin-abuse.js?v=music-save-1" defer></script>
+  <link rel="stylesheet" href="assets/moai.css">
+  <link rel="stylesheet" href="assets/shop-cursor.css">
+  <script src="assets/hi-options.js" defer></script>
+  <script src="assets/moai.js" defer data-page></script>
+  <script src="assets/shop-cursor.js" defer data-page></script>
 </head>
 <body>
   <div id="gameContainer">
@@ -338,7 +343,8 @@
     </div>
   </div>
 
-  <script src="achievements.js"></script>
+  <script src="assets/keys.js"></script>
+<script src="achievements.js"></script>
   <script>
     // Game state
     const canvas = document.getElementById('gameCanvas');
@@ -478,6 +484,22 @@
       checkRunnerAchievements();
     }
     
+    // Apply balance changes without losing unsaved pickups in the current run.
+    let savedCoins = 0;
+    function syncCoins() {
+      const coins = JSON.parse(localStorage.getItem('streetRunnerSave'))?.totalCoins ?? 0;
+      if (!Number.isFinite(coins)) return;
+      gameState.totalCoins += coins - savedCoins;
+      savedCoins = coins;
+      updateTotalCoinsDisplay();
+    }
+    window.addEventListener('storage', event => {
+      if (event.key === 'streetRunnerSave') syncCoins();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) syncCoins();
+    });
+
     // Save game
     function saveGame() {
       const data = {
@@ -488,6 +510,7 @@
         settings: settings
       };
       localStorage.setItem('streetRunnerSave', JSON.stringify(data));
+      savedCoins = data.totalCoins;
     }
     
     // Update settings UI
@@ -558,6 +581,7 @@
     
     // Initialize
     loadGame();
+    savedCoins = gameState.totalCoins;
     
     // Helper function for 3D perspective (not used in new system)
     // Kept for compatibility

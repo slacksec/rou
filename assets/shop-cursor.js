@@ -1,5 +1,7 @@
 const shopCursor = (() => {
   const key = 'rouCursor';
+  const script = document.currentScript;
+  const scriptURL = new URL(script.getAttribute('src'), location.href);
   const root = document.documentElement;
   const frames = [];
   let shot;
@@ -53,7 +55,9 @@ const shopCursor = (() => {
     return unlocked() && localStorage.getItem(key) === 'gaster' ? 'gaster' : 'normal';
   }
   function apply() {
-    const cursor = current();
+    applyCursor(current());
+  }
+  function applyCursor(cursor) {
     root.classList.toggle('moai-cursor', cursor === 'moai');
     const enabled = cursor === 'gaster';
     root.classList.toggle('gaster-cursor', enabled);
@@ -61,7 +65,7 @@ const shopCursor = (() => {
     else if (!frames.length) {
       for (let i = 0; i < 5; i++) {
         const frame = new Image();
-        frame.src = 'assets/sans-fight/source/Animations/GasterBlaster/Fire/00' + i + '.png';
+        frame.src = new URL('sans-fight/source/Animations/GasterBlaster/Fire/00' + i + '.png', scriptURL).href;
         frames.push(frame);
       }
     }
@@ -72,10 +76,12 @@ const shopCursor = (() => {
     else if (id === 'gaster' && unlocked()) localStorage.setItem(key, id);
     apply();
   }
-  window.addEventListener('pageshow', apply);
-  window.addEventListener('storage', event => {
-    if ([key, 'rouAchievements', null].includes(event.key)) apply();
-  });
-  apply();
-  return { unlocked, current, equip };
+  if (!script.hasAttribute('data-frame')) {
+    window.addEventListener('pageshow', apply);
+    window.addEventListener('storage', event => {
+      if ([key, 'rouAchievements', null].includes(event.key)) apply();
+    });
+    apply();
+  }
+  return { applyCursor, unlocked, current, equip };
 })();

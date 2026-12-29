@@ -40,22 +40,52 @@
     'text-picture-effects': 'Moai Shake'
   };
   const rewards = {
+    background: { brainrot: '67 Kid' },
+    trails: { rainbow: 'Rainbow Trail', ash: 'Ash Trail' },
     cursor: { gaster: 'Gaster Blaster' },
-    banner: { knight: 'Roaring Knight', og: 'Welcome, OG user!', deltarune: 'Deltarune GIF', brainrot: '67' },
+    effects: { porkRing: 'John Pork Is Calling', fahhh: 'Fahhh', holoPurple: 'Holo Purple' },
+    banner: { ...hiOptions.lasers, johnPork: 'John Pork', knight: 'Roaring Knight', og: 'Welcome, OG user!', deltarune: 'Deltarune GIF', brainrot: '67' },
     shortcuts: { brainrot: '67 video' }
   };
 
   function renderItems() {
     const category = selected.dataset.category;
-    document.getElementById('shopDescription').textContent = descriptions[category];
+    const description = document.getElementById('shopDescription');
+    list.replaceChildren();
+    const laserName = hiOptions.lasers[hiOptions.banner()];
+    if (category === 'shortcuts' && laserName) {
+      description.textContent = laserName + ' uses the click action. Switch banners to equip a shortcut.';
+      return;
+    }
+    description.textContent = descriptions[category];
+    let available = null;
+    if (category === 'banner' || category === 'effects' || category === 'trails') {
+      try {
+        available = rouKeys.balance() / 10;
+        const balance = document.createElement('span');
+        balance.className = 'shop-key-balance';
+        const icon = new Image(21, 21);
+        icon.alt = '';
+        icon.src = 'assets/gold-key.png';
+        balance.append(icon, available.toLocaleString('en-US') + (available === 1 ? ' key' : ' keys'));
+        description.append(' ', balance);
+      } catch {
+        description.textContent += ' • Key balance unavailable';
+      }
+    }
     const active = category === 'banner' ? hiOptions.banner()
+      : category === 'background' ? moai.currentBackground()
       : category === 'shortcuts' ? hiOptions.shortcut()
       : category === 'cursor' ? shopCursor.current()
+      : category === 'effects' ? moai.currentEffect()
+      : category === 'trails' ? moai.currentTrail()
       : moai.enabled(category) ? 'moai' : 'normal';
     const entries = { normal: defaults[category] || 'Default', moai: moaiNames[category], ...rewards[category] };
-    list.replaceChildren();
     for (const [id, name] of Object.entries(entries)) {
-      if (id === 'gaster' ? !shopCursor.unlocked() : !hiOptions.unlocked(id)) continue;
+      const owned = id === 'gaster' ? shopCursor.unlocked() : hiOptions.unlocked(id);
+      const price = rouKeys.prices[id];
+      const forSale = price !== undefined && !owned;
+      if (!owned && !forSale) continue;
       const row = document.createElement('div');
       row.className = active === id ? 'shop-item equipped' : 'shop-item';
       const sample = document.createElement('div');
@@ -69,6 +99,22 @@
           sample.classList.add('moai-pattern');
         }
         if (category === 'text-picture-effects') sample.classList.add('moai-shake');
+      } else if (category === 'background' && id === 'brainrot') {
+        sample.classList.add('kid-wall');
+        moai.scatterKids(sample, true);
+      } else if (id === 'ash') {
+        sample.classList.add('ash-preview');
+        sample.append(moai.ashPreview());
+      } else if (id === 'rainbow') {
+        sample.classList.add('rainbow-preview');
+      } else if (id === 'holoPurple') {
+        sample.classList.add('holo-preview');
+        for (const color of ['red', 'blue']) {
+          const orb = document.createElement('div');
+          orb.className = 'holo-core ' + color;
+          orb.append(document.createElement('i'));
+          sample.append(orb);
+        }
       } else if (id === 'gaster') {
         const skull = document.createElement('img');
         skull.src = 'assets/gaster-cursor.svg';
@@ -78,6 +124,7 @@
       } else if (hiOptions.pictures[id]) {
         const image = document.createElement('img');
         image.src = hiOptions.pictures[id];
+        image.className = id + '-banner';
         if (id === 'knight') sample.classList.add('knight-preview');
         image.onerror = () => sample.replaceChildren(icon('background'));
         sample.append(image);
@@ -93,16 +140,34 @@
       const button = document.createElement('button');
       button.disabled = active === id;
       button.textContent = button.disabled ? 'Equipped' : 'Equip';
-      button.setAttribute('aria-label', button.textContent + ' ' + name);
-      button.onclick = () => {
+      if (forSale) {
+        button.textContent = 'Buy for ' + price + ' keys';
+        button.disabled = available === null || available < price;
+      }
+      button.setAttribute('aria-label', forSale ? 'Buy ' + name + ' for ' + price + ' keys' : button.textContent + ' ' + name);
+      button.onclick = event => {
+        if (forSale) {
+          try {
+            rouKeys.buy(id);
+            renderItems();
+          } catch {
+            description.textContent = 'Could not save the purchase. Check your browser storage.';
+          }
+          return;
+        }
         if (category === 'cursor') shopCursor.equip(id);
         else if (category === 'banner') hiOptions.equipBanner(id);
         else if (category === 'shortcuts') hiOptions.equipShortcut(id);
-        else moai.equip(category, id);
+        else moai.equip(category, id, event);
         renderItems();
         back.focus();
       };
       row.append(sample, label, button);
+      if (hiOptions.lasers[id]) {
+        const note = document.createElement('small');
+        note.textContent = 'Laser eyes destroy one button per click. Shortcuts pause while equipped.';
+        row.append(note);
+      }
       list.append(row);
     }
   }

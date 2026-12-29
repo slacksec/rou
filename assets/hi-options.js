@@ -1,23 +1,30 @@
 // Shared by the home page and Calvin's Shop. Save reward IDs only.
 const hiOptions = (() => {
   const passwordModes = ['brainrot', 'deltarune', 'og'];
-  const modes = [...passwordModes, 'knight', 'moai'];
+  const lasers = { steak: 'Charlie the Steak', levy: 'Levy', mittens: 'Mittens' };
+  const modes = [...passwordModes, 'knight', 'moai', 'johnPork', ...Object.keys(lasers)];
   const pictures = {
     deltarune: 'https://media.tenor.com/pDlPbgvTF8cAAAAM/deltarune-delta-rune.gif',
-    knight: 'assets/knight-banner.gif'
+    knight: 'assets/knight-banner.gif',
+    johnPork: 'assets/john-pork.jpeg',
+    steak: 'assets/laser-steak.png',
+    levy: 'assets/levy.png',
+    mittens: 'assets/mittens.gif'
   };
   const shortcutKey = 'rouHiShortcut';
   const unlockKey = id => 'rouHiUnlocked.' + id;
   const banner = () => modes.find(id => localStorage.getItem(id + 'Mode') === 'true' &&
     (passwordModes.includes(id) || unlocked(id))) || 'normal';
   const shortcut = () => {
+    if (lasers[banner()]) return null;
     const id = localStorage.getItem(shortcutKey);
     return id === 'brainrot' || (id === 'moai' && unlocked(id)) ? id : 'normal';
   };
   function unlocked(id) {
-    if (id !== 'knight') return id === 'normal' || localStorage.getItem(unlockKey(id)) === 'true';
+    const achievement = { ash: 'ashes-to-ashes', knight: 'roaring-knight-win', levy: 'four-eyes', mittens: 'four-eyes' }[id];
+    if (!achievement) return id === 'normal' || localStorage.getItem(unlockKey(id)) === 'true';
     try {
-      return Boolean(JSON.parse(localStorage.getItem('rouAchievements'))?.['roaring-knight-win']);
+      return Boolean(JSON.parse(localStorage.getItem('rouAchievements'))?.[achievement]);
     } catch {
       return false;
     }
@@ -40,6 +47,7 @@ const hiOptions = (() => {
     for (const mode of modes) localStorage.setItem(mode + 'Mode', String(id === mode));
   }
   function equipShortcut(id) {
+    if (lasers[banner()]) return;
     if (unlocked(id) && ['normal', 'brainrot', 'moai'].includes(id)) localStorage.setItem(shortcutKey, id);
   }
   function activate(id) {
@@ -47,5 +55,5 @@ const hiOptions = (() => {
     equipBanner(id);
     equipShortcut(id === 'brainrot' ? id : 'normal');
   }
-  return { pictures, banner, shortcut, unlocked, equipBanner, equipShortcut, activate };
+  return { pictures, lasers, banner, shortcut, unlocked, equipBanner, equipShortcut, activate };
 })();

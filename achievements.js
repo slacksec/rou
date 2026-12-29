@@ -93,6 +93,7 @@
     if (achievements[id]) return false;
     achievements[id] = { unlockedAt: new Date().toISOString() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(achievements));
+    if (typeof rouKeys !== 'undefined') rouKeys.rewardAchievements();
     show(name, image, imageClass);
     return true;
   }

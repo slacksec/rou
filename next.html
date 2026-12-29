@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="assets/keys.js"></script>
   <script src="assets/april.js" defer></script>
   <link rel="stylesheet" href="assets/moai.css">
+  <script src="assets/laser-steak.js" defer></script>
   <script src="assets/moai.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="assets/calvin-shop.css">
+  <link rel="stylesheet" href="assets/laser-banners.css">
+  <link rel="stylesheet" href="assets/market.css">
+  <script src="assets/market.js" defer></script>
   <link rel="stylesheet" href="assets/shop-cursor.css">
   <script src="assets/shop-cursor.js" defer></script>
   <title>Next</title>
@@ -304,6 +309,32 @@
   <button id="playBtn">▶ Rick Astley Video Tape</button>
   <button id="achievementsBtn" type="button" aria-label="Open achievements" title="Achievements">🏆</button>
   <button id="shopBtn" type="button" aria-haspopup="dialog">Shop</button>
+  <button id="marketBtn" type="button" aria-haspopup="dialog">Exchange Market</button>
+  <dialog id="market" aria-labelledby="marketTitle">
+    <form method="dialog"><button aria-label="Close market">×</button></form>
+    <h1 id="marketTitle">Exchange Market</h1>
+    <div class="key-balance">
+      <img src="assets/gold-key.png" alt="" width="36" height="36">
+      <strong id="keyBalance"></strong>
+    </div>
+    <div class="market-row">
+      <div>Dash mana<strong id="manaBalance"></strong></div>
+      <button data-exchange="mana"></button>
+    </div>
+    <div class="market-row">
+      <div>Runner coins<strong id="coinsBalance"></strong></div>
+      <button data-exchange="coins"></button>
+    </div>
+    <p role="status" id="marketStatus"></p>
+    <h2>Earn keys</h2>
+    <dl>
+      <dt>Hi click · any banner</dt><dd>+0.1</dd>
+      <dt>Christmas boss · Normal</dt><dd>+1</dd>
+      <dt>Christmas boss · Hard</dt><dd>+5</dd>
+      <dt>Sans · Normal</dt><dd>+10</dd>
+      <dt>Roaring Knight</dt><dd>+20</dd>
+    </dl>
+  </dialog>
   <dialog id="calvinShop" aria-labelledby="shopTitle">
     <form method="dialog"><button aria-label="Close shop">×</button></form>
     <h1 id="shopTitle">Calvin’s Shop</h1>
@@ -389,7 +420,9 @@
     const ACHIEVEMENT_KEY = 'rouAchievements';
     const achievementList = [
       { id: 'first-click', name: 'First Click', icon: '👆', how: 'You clicked Hi for the very first time.' },
-      { id: 'game-on', name: 'Game On', icon: '🎮', how: 'You discovered the Dash game.' },
+      { id: 'ashes-to-ashes', name: 'Ashes to Ashes', icon: '🔥', how: 'Charlie the Steak and Holo Purple destroyed the same button at the same time. Ash Trail is now in your Trails collection.' },
+      { id: 'four-eyes', name: '4 eyes', icon: '👀👀', how: 'You fired two overlapping shots with Charlie the Steak. Levy and Mittens are in your Banner collection.' },
+      { id: 'game-on', name: 'Game On', icon: '🎮', how: 'You discovered the Dash game. +50 keys' },
       { id: 'star-gazer', name: 'Star Gazer', icon: '⭐', how: 'You visited the Matariki page.' },
       { id: 'festive-find', name: 'Festive Find', icon: '🎄', how: 'You found the secret Christmas tree.' },
       { id: 'secret-identity', name: 'Secret Identity', icon: '🕵️', how: 'You activated OG Mode with the secret password.' },
@@ -404,8 +437,8 @@
       { id: 'sans-normal', name: "time to go to Grillby's", image: 'assets/sans-fight/source/Animations/SansHead/Default/000.png', how: 'You beat Sans Fight on Normal mode.' },
       { id: 'roaring-knight-win', name: '...', image: 'assets/roaring-knight.png', imageClass: 'knightHead', how: 'You beat the Roaring Knight in Worse Time Simulator.' },
       { id: 'hall-of-famer', name: 'Hall of Famer', icon: '🎞️', how: 'You visited the Hall of Fame.' },
-      { id: 'runner-found', name: 'Secret Runner', icon: '🏃', how: 'You found the hidden Runner game.' },
-      { id: 'runner-rich', name: 'Runner Tycoon', icon: '💰', how: 'You reached $10,000 in the Runner game.' },
+      { id: 'runner-found', name: 'Secret Runner', icon: '🏃', how: 'You found the hidden Runner game. +50 keys' },
+      { id: 'runner-rich', name: 'Runner Tycoon', icon: '💰', how: 'You reached $10,000 in the Runner game. +50 keys' },
       { id: 'runner-wardrobe', name: 'Runner Fashion Icon', icon: '👟', how: 'You unlocked every Runner outfit.' }
     ];
 
@@ -422,6 +455,7 @@
       if (achievements[id]) return false;
       achievements[id] = { unlockedAt: new Date().toISOString() };
       localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(achievements));
+      rouKeys.rewardAchievements();
       return true;
     }
 

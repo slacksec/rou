@@ -1,0 +1,21 @@
+#hi :is(.steak-banner, .levy-banner, .mittens-banner) {
+  width: min(380px, 70vw, 58vh);
+  image-rendering: auto;
+}
+.shop-sample img.mittens-banner {
+  width: auto;
+  aspect-ratio: 1;
+}
+/* Keep both GIF frames intact. The silhouette is offset left in the source. */
+.mittens-banner {
+  translate: 9% 0;
+  clip-path: polygon(
+    18.9% 16%, 19.6% 14.4%, 21% 14.4%, 24% 16.4%, 33% 25%,
+    37% 25%, 41% 25.5%, 44% 25%, 49% 25%, 57% 17.3%,
+    60% 15%, 62% 14.8%, 62.5% 17%, 61.7% 25%, 59.4% 36%,
+    60% 40%, 59% 45%, 56.5% 51%, 53.5% 59%, 54.4% 63%,
+    57% 71%, 60.4% 83%, 62.4% 93%, 62% 94%, 20% 94%,
+    19.4% 93%, 20.5% 84%, 23.5% 72%, 27.5% 63%, 28% 59%,
+    24.6% 52%, 22% 45%, 21% 39%, 22% 36%, 19.2% 22%
+  );
+}

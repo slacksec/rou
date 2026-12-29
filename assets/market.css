@@ -1,0 +1,66 @@
+#marketBtn {
+  position: fixed;
+  z-index: 20;
+  top: 20px;
+  right: 184px;
+  padding: 10px 14px;
+  font-size: 18px;
+  cursor: pointer;
+}
+@media (max-width: 810px) {
+  #marketBtn { top: 90px; right: 18px; font-size: 16px; }
+}
+#market {
+  width: min(430px, 92vw);
+  max-height: 90dvh;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 18px;
+  color: #172f27;
+  padding: 22px;
+  font: 15px/1.4 system-ui, sans-serif;
+  box-shadow: 0 16px 55px #16251f26;
+}
+#market::backdrop { background: #0006; }
+#market h1 { font-size: clamp(18px, 5vw, 24px); margin: 0 28px 18px; text-align: center; }
+#market button { font: 600 14px system-ui; border: none; cursor: pointer; border-radius: 9px; }
+#market form button {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+  color: #36433e;
+  background: transparent;
+}
+.key-balance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  background: #173f32;
+  color: #fff9e9;
+  border-radius: 12px;
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+.key-balance img { object-fit: contain; flex: none; }
+.market-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid #dde5df;
+}
+.market-row strong { display: block; font-size: 22px; }
+.market-row button { padding: 13px; color: white; background: #235a45; }
+.market-row button:enabled:hover { background: #153929; }
+#market button:disabled { background: #edf1ef; color: #59665e; cursor: not-allowed; }
+#marketStatus { font-size: 13px; color: #496655; }
+#market h2 { font-size: 17px; margin: 20px 0 10px; }
+#market dl { display: grid; grid-template-columns: 1fr auto; margin: 0; gap: 7px; }
+#market dd { text-align: right; margin: 0; font-weight: 700; color: #235a45; }

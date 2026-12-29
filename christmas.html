@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="assets/keys.js"></script>
   <script src="assets/april.js" defer></script>
   <meta charset="UTF-8">
   <title>Merry Christmas 🎄</title>
@@ -418,6 +419,11 @@
   </style>
   <link rel="stylesheet" href="tree-workshop.css">
   <script src="admin-abuse.js?v=music-save-1" defer></script>
+  <link rel="stylesheet" href="assets/moai.css">
+  <link rel="stylesheet" href="assets/shop-cursor.css">
+  <script src="assets/hi-options.js" defer></script>
+  <script src="assets/moai.js" defer data-page></script>
+  <script src="assets/shop-cursor.js" defer data-page></script>
 </head>
 <body>
 
@@ -1070,7 +1076,9 @@
     return 3;
   }
 
+  let santaRewarded = false;
   function resetGame() {
+    santaRewarded = false;
     player.x = 60;
     player.y = groundY - player.h;
     player.vx = 0;
@@ -1146,6 +1154,9 @@
   }
 
   function unlockHardMode() {
+    if (tutorialMode || santaRewarded) return;
+    santaRewarded = true;
+    if (currentDifficulty === 'normal' || currentDifficulty === 'hard') rouKeys.earn(currentDifficulty);
     if (currentDifficulty === "normal") {
       ROUAchievements.unlock('santa-normal', 'Santa Slayer');
     } else if (currentDifficulty === "hard") {

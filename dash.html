@@ -10,11 +10,18 @@
     canvas { display: block; cursor: pointer; }
   </style>
   <script src="admin-abuse.js?v=music-save-1" defer></script>
+  <link rel="stylesheet" href="assets/moai.css">
+  <link rel="stylesheet" href="assets/shop-cursor.css">
+  <script src="assets/hi-options.js" defer></script>
+  <script src="assets/moai.js" defer data-page></script>
+  <script src="assets/shop-cursor.js" defer data-page></script>
 </head>
 <body>
 <canvas id="game"></canvas>
+<script src="assets/keys.js"></script>
 <script src="achievements.js"></script>
 <script>
+ROUAchievements.unlock('game-on', 'Game On');
 const canvas = document.getElementById('game');
 const ctx    = canvas.getContext('2d');
 canvas.width  = 900;
@@ -36,6 +43,13 @@ const sv = (k,v) => localStorage.setItem('gd2_'+k, JSON.stringify(v));
 const ld = (k,d) => { try { return JSON.parse(localStorage.getItem('gd2_'+k)) ?? d; } catch { return d; } };
 
 let mana          = ld('mana', 0);
+// A market exchange can happen in another tab or while this page is cached.
+window.addEventListener('storage', event => {
+  if (event.key === 'gd2_mana') mana = ld('mana', 0);
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) mana = ld('mana', 0);
+});
 let unlocked      = ld('unlocked', [1]);
 let completed     = ld('completed', []);
 let owned         = ld('owned', []);

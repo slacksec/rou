@@ -136,6 +136,14 @@
   line-height: 1.45;
   color: #59645f;
 }
+.shop-key-balance {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 4px;
+  white-space: nowrap;
+  font-weight: 700;
+}
 #shopItems { display: grid; gap: 12px; }
 .shop-item {
   display: grid;
@@ -184,7 +192,9 @@
 }
 #calvinShop #shopItems button:enabled:hover { background: #173e30; }
 #shopItems button:disabled { cursor: default; color: #205a40; background: #def3e8; }
-#shopItems button:disabled::before { content: '✓ '; }
+#shopItems .equipped button:disabled::before { content: '✓ '; }
+#shopItems .shop-item:not(.equipped) button:disabled { color: #58625f; background: #edf0ef; }
+.shop-item small { grid-column: 1 / -1; font: 13px/1.4 system-ui; color: #59645f; text-align: left; }
 @media (max-width: 370px) {
   .shop-categories button { padding-inline: 6px; font-size: 13px; gap: 5px; }
   #shopItems button { padding-inline: 8px; }

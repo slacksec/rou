@@ -4,10 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Roaring Knight</title>
+  <link rel="stylesheet" href="./moai.css">
+  <link rel="stylesheet" href="./shop-cursor.css">
+  <script src="./moai.js" defer data-frame></script>
+  <script src="./shop-cursor.js" defer data-frame></script>
+  <script src="./game-cosmetics.js" defer></script>
   <base href="https://shamblashini.github.io/roaring-knight-web/">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-    canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+    #screen { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
     #disclaimer {
       position: fixed;
       inset: auto 16px 8px;
@@ -50,9 +55,13 @@
       window.dispatchEvent(new CustomEvent('TrunkApplicationStarted', { detail: { wasm } }));
 
       // The pinned build reports outcome=2 when the Knight is defeated.
-      const winCheck = window.setInterval(() => {
-        if (!/^mnfight=.*\boutcome=2$/m.test(bindings.debug_dump())) return;
-        window.clearInterval(winCheck);
+      let won = false;
+      window.setInterval(() => {
+        const fight = bindings.debug_dump().match(/^mnfight=.*\boutcome=(\d+)$/m);
+        if (!fight) return;
+        if (fight[1] !== '2') { won = false; return; }
+        if (won) return;
+        won = true;
         window.parent.postMessage('rou:roaring-knight-win', '*');
       }, 250);
     } catch (error) {

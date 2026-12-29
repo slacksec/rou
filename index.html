@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="assets/keys.js"></script>
   <script src="assets/april.js" defer></script>
   <link rel="stylesheet" href="assets/moai.css">
   <script src="assets/moai.js" defer></script>
@@ -33,6 +34,7 @@
       display: block;
       image-rendering: pixelated;
     }
+    #hi .johnPork-banner { width: min(520px, 82vw, 65vh); image-rendering: auto; }
     #hi .knight-banner {
       width: min(400px, 94vw);
       image-rendering: crisp-edges;
@@ -268,6 +270,8 @@
     }
   </style>
   <script src="assets/hi-options.js"></script>
+  <link rel="stylesheet" href="assets/laser-banners.css">
+  <script src="assets/laser-steak.js" defer></script>
   <script src="admin-abuse.js?v=music-save-1" defer></script>
 </head>
 <body>
@@ -295,6 +299,14 @@
     <button id="themeBtn">Extra stylish. ooh</button>
     <button id="changelogBtn" aria-controls="changelogText">📝 Changelog</button>
     <div id="changelogText" role="region" aria-label="Changelog" tabindex="0">
+      <h3>Tue 29 Dec</h3>
+      <ul>
+        <li>Yo, first time this year 2 updates that aren't 3 months apart!</li>
+        <li>Yo, I've decided to use dates instead of update numbers.</li>
+        <li>Shop update (wanted to do this for a while now)</li>
+        <li>(hint - achievements) also 67676767</li>
+        <li>P.S. That face was made for a reason k (if you know you know)</li>
+      </ul>
       <h3>UPDATE 3</h3>
       <ul>
         <li>Big christmas.html update (hope you like it) - Bug fixes and new features</li>
@@ -344,16 +356,19 @@
       if (achievements[id]) return false;
       achievements[id] = { unlockedAt: new Date().toISOString() };
       localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(achievements));
+      rouKeys.rewardAchievements();
       return true;
     }
 
+    let toastTimer;
     function showAchievementToast(name) {
       const toast = document.getElementById('achievementToast');
       document.getElementById('achievementToastName').textContent = name;
       toast.classList.remove('show');
       void toast.offsetWidth;
       toast.classList.add('show');
-      window.setTimeout(() => toast.classList.remove('show'), 2200);
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function unlockWithPopup(id, name) {
@@ -398,7 +413,7 @@
       startMoaiPrank();
     }
 
-    const CURRENT_UPDATE = 3;
+    const CURRENT_UPDATE = 20261229;
     const CHANGELOG_KEY = 'rouLastSeenUpdate';
 
     function updateSettingsGlow() {
@@ -414,7 +429,7 @@
       if (hiOptions.pictures[banner]) {
         const image = new Image();
         image.src = hiOptions.pictures[banner];
-        image.alt = banner === 'knight' ? 'Roaring Knight' : 'Deltarune';
+        image.alt = hiOptions.lasers[banner] || { knight: 'Roaring Knight', johnPork: 'John Pork is calling', deltarune: 'Deltarune' }[banner];
         image.className = banner + '-banner';
         hi.replaceChildren(image);
       } else {
@@ -427,12 +442,17 @@
     renderHi();
     window.addEventListener('pageshow', event => { if (event.persisted) renderHi(); });
     window.addEventListener('storage', event => {
-      if (['ogMode', 'brainrotMode', 'deltaruneMode', 'knightMode', 'moaiMode', 'rouAchievements', 'rouHiShortcut', null].includes(event.key)) renderHi();
+      if (['ogMode', 'brainrotMode', 'deltaruneMode', 'knightMode', 'moaiMode', 'johnPorkMode', 'steakMode', 'levyMode', 'mittensMode', 'rouHiUnlocked.steak', 'rouAchievements', 'rouHiShortcut', null].includes(event.key)) renderHi();
     });
 
     // Original rickroll function, now delayed long enough to celebrate the unlock.
     function originalHiClick() {
       const firstUnlock = unlockWithPopup('first-click', 'First Click');
+      const banner = hiOptions.banner();
+      if (hiOptions.lasers[banner]) {
+        fireBannerLasers(banner);
+        return;
+      }
       if (hiOptions.shortcut() === 'moai') {
         startMoaiPrank();
         return;
@@ -447,6 +467,13 @@
           '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1" allow="autoplay"></iframe>';
       }, firstUnlock ? 2500 : 0);
     }
+
+    // Count every banner, including temporary click actions that override navigation.
+    const hiButton = document.getElementById('hi');
+    hiButton.addEventListener('click', () => rouKeys.earn('hi'), true);
+    hiButton.addEventListener('keydown', event => {
+      if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) rouKeys.earn('hi');
+    }, true);
 
     // Set Hi button behavior
     document.getElementById('hi').onclick = originalHiClick;

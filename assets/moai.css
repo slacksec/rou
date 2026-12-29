@@ -7,9 +7,51 @@ html.moai-wall body, .shop-sample.moai-pattern {
   background-image: linear-gradient(#f0ede582, #f0ede582), var(--moai-pattern);
   background-size: auto, 960px 960px;
 }
+body:has(> .kid-wall) { isolation: isolate; }
+body > .kid-wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.shop-sample.kid-wall { position: relative; }
+body > .kid-wall, .shop-sample.kid-wall {
+  display: block;
+  overflow: hidden;
+  background: #e6efff;
+}
+.kid-wall > div {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 686 / 386;
+  background: url('67-kid.jpg') center / contain no-repeat;
+}
+body:has(> .kid-wall) #hi {
+  text-shadow: 0 0 5px white, 0 0 10px white;
+}
 .shop-sample.moai-pattern { background-size: auto, 600px 600px; }
 html.moai-cursor, html.moai-cursor body, html.moai-cursor body * {
   cursor: url('moai.svg') 18 3, auto !important;
+}
+.shop-sample.rainbow-preview::before {
+  background: linear-gradient(#ff385c, #ff922e 18%, #ffe940 34%, #37e987 51%, #28cbff 68%, #5854ff 84%, #c543ff);
+}
+.rainbow-trail {
+  position: fixed;
+  z-index: 3000;
+  pointer-events: none;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.shop-sample.rainbow-preview { background: #151629; }
+.shop-sample.rainbow-preview::before {
+  content: '';
+  width: min(60%, 160px);
+  height: 20px;
+  border-radius: 12px;
+  rotate: -12deg;
+  mask-image: linear-gradient(to right, transparent, black 70%);
 }
 .moai-trail {
   position: fixed;
@@ -28,4 +70,156 @@ html.moai-cursor, html.moai-cursor body, html.moai-cursor body * {
   0%, 72%, 100% { transform: none; }
   78%, 90% { transform: translateX(-4px) rotate(-3deg); }
   84%, 96% { transform: translateX(4px) rotate(3deg); }
+}
+
+.holo-core {
+  display: block;
+  position: relative;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, white 4%, #f8dcff 18%, #c350ff 43%, #6400cd 63%, #230048 73%);
+  box-shadow: inset 0 0 4px white, 0 0 5px #f7cbff, 0 0 14px #9600ff;
+}
+.holo-shot {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 0;
+  height: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2147483647;
+}
+.holo-shot::backdrop { background: none; pointer-events: none; }
+:is(.holo-shot, .holo-preview) .red { --energy: #ff103a; --rim: #ff9e65; --edge: #870028; }
+:is(.holo-shot, .holo-preview) .blue { --energy: #1555ff; --rim: #51ffff; --edge: #001783; }
+.holo-shot .purple {
+  --energy: #9810ff;
+  --rim: #ff96ff;
+  --edge: #360080;
+  --size: clamp(62px, 8vw, 94px);
+}
+:is(.holo-shot, .holo-preview) .holo-core {
+  position: absolute;
+  width: var(--size, clamp(36px, 5vw, 54px));
+  translate: -50% -50%;
+  background: radial-gradient(circle, white 14%, var(--rim) 28%, var(--energy) 48%, var(--edge) 64%, white 69%);
+  box-shadow: 0 0 4px white, 0 0 12px var(--rim), 0 0 26px var(--energy), 0 0 48px var(--energy);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.holo-shot, .holo-preview) .holo-core::before, :is(.holo-shot, .holo-preview) .holo-core::after {
+    content: '';
+    position: absolute;
+    inset: -21%;
+    border-radius: 50%;
+    background: conic-gradient(transparent, var(--rim) 18%, white 22%, transparent 23% 45%, var(--rim) 62%, white 68%, transparent 69%);
+    mask-image: radial-gradient(transparent 57%, black 59% 64%, transparent 66%);
+    animation: holo-spin .38s linear infinite;
+  }
+  :is(.holo-shot, .holo-preview) .holo-core::after {
+    inset: -48%;
+    scale: 1 .52;
+    rotate: -35deg;
+    animation: holo-spin .26s linear reverse infinite;
+  }
+  :is(.holo-shot, .holo-preview) i {
+    position: absolute;
+    inset: -55%;
+    background: linear-gradient(135deg, var(--rim), white 48%, var(--rim));
+    clip-path: polygon(0 29%, 30% 34%, 23% 17%, 48% 44%, 74% 0, 62% 34%, 84% 26%, 57% 49%, 100% 68%, 71% 65%, 81% 86%, 51% 56%, 24% 100%, 36% 68%, 15% 75%, 43% 51%);
+    animation: holo-spin .52s steps(9) infinite;
+  }
+  .holo-shot .purple i {
+    filter: drop-shadow(0 0 4px white);
+  }
+  .holo-shot .purple i::before {
+    content: '';
+    position: absolute;
+    inset: 32%;
+    background: radial-gradient(white 16%, #f4beff 34%, #b050ff 68%);
+    border-radius: 50%;
+  }
+  .holo-shot.fused::before {
+    content: '';
+    position: absolute;
+    width: 88px;
+    height: 88px;
+    translate: -50% -50%;
+    border: 5px solid white;
+    border-radius: 50%;
+    box-shadow: inset 0 0 12px #bb32ff, 0 0 18px #b000ff;
+    animation: holo-shock .34s ease-out both;
+  }
+  .holo-shot .purple {
+    isolation: isolate;
+  }
+  .holo-shot .purple::after {
+    inset: 8% 50% 8% auto;
+    width: min(44vw, 320px);
+    rotate: none;
+    scale: none;
+    mask-image: linear-gradient(90deg, transparent, black 75%);
+    border-radius: 0;
+    background: linear-gradient(#6200ff, #ed68ff 23%, white 39% 61%, #c251ff 77%, #6200ff);
+    clip-path: polygon(0 48%, 74% 30%, 22% 0, 100% 10%, 100% 90%, 15% 100%, 70% 68%);
+    transform-origin: right;
+    animation: holo-tail .28s ease-out both;
+    z-index: -1;
+  }
+}
+@keyframes holo-spin { to { transform: rotate(360deg); } }
+@keyframes holo-shock { from { transform: scale(.45); } to { transform: scale(2.7); opacity: 0; } }
+@keyframes holo-tail { 0%, 54% { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+#calvinShop .holo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 46px;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #261342, #0c0b1c 78%);
+}
+#calvinShop .holo-preview .holo-core {
+  position: relative;
+  translate: none;
+  width: 36px;
+}
+.holo-scorch {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2999;
+  opacity: .94;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.holo-embers {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2999;
+  width: 96px;
+  height: 96px;
+}
+.shop-sample.ash-preview {
+  position: relative;
+  background: radial-gradient(ellipse at 65% 65%, #473029, #181719 75%);
+}
+.ash-trail {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3000;
+}
+.ash-trail .holo-scorch {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.ash-preview .ash-trail {
+  position: relative;
+  max-width: 100%;
+  z-index: auto;
 }
