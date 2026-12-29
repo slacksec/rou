@@ -49,7 +49,7 @@ const rouKeys = (() => {
     }
   }
 
-  const milestones = ['game-on', 'runner-found', 'runner-rich'];
+  const milestones = ['runner-rich'];
   function rewardAchievements() {
     try {
       const earned = JSON.parse(localStorage.getItem('rouAchievements')) || {};
