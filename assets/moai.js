@@ -15,7 +15,7 @@ const moai = (() => {
   const categories = {
     trails: ['rainbow', 'ash', 'moai'],
     effects: [...Object.keys(sounds), 'holoPurple'],
-    'text-picture-effects': ['corrupted', 'moai']
+    'text-picture-effects': ['corrupted', 'moai', 'customFont']
   };
   const legacyKeys = { trails: 'rouTrail', effects: 'rouClickEffect', 'text-picture-effects': 'rouBannerMotion' };
   function selection(category) {
@@ -189,6 +189,22 @@ const moai = (() => {
     timer = setTimeout(pulse, 0);
   }
 
+  function bannerFont() {
+    return localStorage.getItem('rouBannerFont') || 'Courier New';
+  }
+  function fontFamily(name) {
+    if (/^sans[- ]serif$/i.test(name)) return 'sans-serif';
+    return JSON.stringify(name) + ', monospace';
+  }
+  function styleBanner(motion) {
+    const hi = document.getElementById('hi');
+    if (!hi) return;
+    glitchBanner(hi, false);
+    const font = motion.includes('customFont') ? bannerFont() : '';
+    hi.style.fontFamily = font ? fontFamily(font) : '';
+    skeletonFont(hi, font);
+    if (motion.includes('corrupted')) glitchBanner(hi);
+  }
   function apply() {
     const background = homeOrShop ? currentBackground() : 'normal';
     showKidWall(background === 'brainrot');
@@ -205,7 +221,7 @@ const moai = (() => {
     const motion = homeOrShop ? selection('text-picture-effects') : [];
     root.classList.toggle('moai-motion', motion.includes('moai'));
     root.classList.toggle('corrupted-motion', motion.includes('corrupted'));
-    if (homeOrShop) glitchBanner(document.getElementById('hi'), motion.includes('corrupted'));
+    if (homeOrShop) styleBanner(motion);
     applyPointerOptions(selection('trails'), selection('effects'));
   }
   function applyPointerOptions(nextTrails, nextEffects) {
@@ -799,7 +815,7 @@ const moai = (() => {
   });
   if (homeOrShop) {
     document.addEventListener('rou-banner-rendered', () => {
-      glitchBanner(document.getElementById('hi'), selection('text-picture-effects').includes('corrupted'));
+      styleBanner(selection('text-picture-effects'));
     });
     reduced.addEventListener('change', apply);
   }
@@ -811,6 +827,6 @@ const moai = (() => {
     window.addEventListener('storage', apply);
     apply();
   }
-  return { glitchBanner, applyPointerOptions, selection, currentBackground, scatterKids,
+  return { bannerFont, fontFamily, glitchBanner, applyPointerOptions, selection, currentBackground, scatterKids,
     ashPreview: () => ashTile(true), equip, prepareWallpaper, boomSource };
 })();

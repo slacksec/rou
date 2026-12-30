@@ -200,3 +200,22 @@
   .shop-categories button { padding-inline: 6px; font-size: 13px; gap: 5px; }
   #shopItems button { padding-inline: 8px; }
 }
+.shop-font-picker {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  font: 13px/1.4 system-ui, sans-serif;
+  text-align: left;
+  color: #47544e;
+}
+.shop-font-picker select, .shop-font-picker input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid #a5bcb1;
+  border-radius: 8px;
+  background: white;
+  color: #172f25;
+  font: 16px system-ui, sans-serif;
+}

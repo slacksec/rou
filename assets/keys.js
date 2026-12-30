@@ -90,7 +90,7 @@ const rouKeys = (() => {
     }
     return true;
   }
-  const prices = Object.freeze({ steak: 100, johnPork: 50, porkRing: 30, fahhh: 30, holoPurple: 100, rainbow: 5, corrupted: 40, watching: 10, tooEasy: 1000 });
+  const prices = Object.freeze({ steak: 100, johnPork: 50, porkRing: 30, fahhh: 30, holoPurple: 100, rainbow: 5, corrupted: 40, customFont: 100, watching: 10, tooEasy: 1000 });
   function buy(id) {
     const price = prices[id];
     if (!Number.isInteger(price)) return false;

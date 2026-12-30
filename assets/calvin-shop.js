@@ -40,7 +40,7 @@
     'text-picture-effects': 'Moai Shake'
   };
   const rewards = {
-    'text-picture-effects': { corrupted: 'Corrupted' },
+    'text-picture-effects': { corrupted: 'Corrupted', customFont: 'Custom Font' },
     background: {
       brainrot: '67 Kid', knight: 'Roaring Knight',
       ...Object.fromEntries(Object.entries(hiOptions.hallArt).map(([id, art]) => [id, art.name]))
@@ -95,7 +95,13 @@
       const sample = document.createElement('div');
       sample.className = 'shop-sample';
       sample.setAttribute('aria-hidden', 'true');
-      if (id === 'corrupted') {
+      if (id === 'customFont') {
+        sample.textContent = 'Hi';
+        sample.style.fontSize = '2.6rem';
+        sample.style.fontWeight = '400';
+        sample.style.fontFamily = moai.fontFamily(moai.bannerFont());
+        skeletonFont(sample, moai.bannerFont());
+      } else if (id === 'corrupted') {
         const preview = document.createElement('strong');
         preview.className = 'corrupted-preview';
         preview.textContent = 'Hi';
@@ -192,6 +198,46 @@
         back.focus();
       };
       row.append(sample, label, button);
+      if (id === 'customFont') {
+        const picker = document.createElement('div');
+        picker.className = 'shop-font-picker';
+        const title = document.createElement('label');
+        title.textContent = 'Banner font';
+        title.htmlFor = 'shopFonts';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 80;
+        input.placeholder = 'Type an installed font name';
+        input.setAttribute('aria-label', 'Installed font name');
+        const fonts = document.createElement('select');
+        fonts.id = 'shopFonts';
+        fonts.append(new Option('Sans Serif', 'sans-serif'));
+        for (const font of ['Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia', 'Helvetica', 'Impact', 'Palatino', 'Papyrus', 'Times New Roman', 'Trebuchet MS', 'Verdana']) {
+          fonts.append(new Option(font, font));
+        }
+        fonts.append(new Option('Other installed font…', ''));
+        const saved = moai.bannerFont();
+        fonts.value = saved;
+        input.hidden = Boolean(fonts.value);
+        if (!input.hidden) {
+          fonts.value = '';
+          input.value = saved;
+        }
+        function choose(name) {
+          if (!name) return;
+          sample.style.fontFamily = moai.fontFamily(name);
+          skeletonFont(sample, name);
+          localStorage.setItem('rouBannerFont', name);
+        }
+        fonts.onchange = () => {
+          input.hidden = Boolean(fonts.value);
+          if (!input.hidden) input.focus();
+          choose(fonts.value || input.value.trim());
+        };
+        input.oninput = () => choose(input.value.trim());
+        picker.append(title, fonts, input);
+        row.append(picker);
+      }
       if (hiOptions.lasers[id]) {
         const note = document.createElement('small');
         note.textContent = 'Laser eyes destroy one button per click. Shortcuts pause while equipped.';
